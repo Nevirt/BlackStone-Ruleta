@@ -1,26 +1,11 @@
-'use client'
-
-import { useEffect } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { Box, Typography, CircularProgress } from '@mui/material'
 import { Metadata } from 'next'
+import dynamic from 'next/dynamic'
+import { Box, CircularProgress } from '@mui/material'
 
-export const metadata: Metadata = {
-  title: 'Activando Ruleta - BlackStone',
-  description: 'Activación de ruleta BlackStone',
-}
-
-export default function ActivarPage() {
-  const searchParams = useSearchParams()
-  
-  useEffect(() => {
-    // Debugging: Imprimir todos los parámetros de la URL
-    console.log('URL completa:', window.location.href)
-    console.log('Search params:', Object.fromEntries(searchParams?.entries() || []))
-    console.log('Token en URL:', searchParams?.get('tkn'))
-  }, [searchParams])
-
-  return (
+// Importamos el componente cliente de forma dinámica
+const ActivationClient = dynamic(() => import('@/components/ActivationClient'), {
+  ssr: false,
+  loading: () => (
     <Box
       display="flex"
       alignItems="center"
@@ -28,25 +13,17 @@ export default function ActivarPage() {
       minHeight="100vh"
       bgcolor="black"
       color="white"
-      flexDirection="column"
-      gap={2}
-      p={2}
     >
-      <Typography variant="h4" component="h1" align="center" gutterBottom>
-        Activando Ruleta
-      </Typography>
-      <Box
-        display="flex"
-        flexDirection="column"
-        alignItems="center"
-        justifyContent="center"
-        gap={2}
-      >
-        <CircularProgress color="inherit" />
-        <Typography variant="body1" align="center">
-          Por favor, espere...
-        </Typography>
-      </Box>
+      <CircularProgress color="inherit" />
     </Box>
-  )
+  ),
+})
+
+export const metadata: Metadata = {
+  title: 'Activando Ruleta - BlackStone',
+  description: 'Activación de ruleta BlackStone',
+}
+
+export default function ActivarPage() {
+  return <ActivationClient />
 } 
