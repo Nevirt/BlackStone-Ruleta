@@ -1,5 +1,20 @@
-import { Box, Container, Typography, TextField, Button } from '@mui/material'
-import QRCodeGenerator from '@/components/QRCodeGenerator'
+import dynamic from 'next/dynamic'
+import { Box, Container } from '@mui/material'
+
+// Dynamically import QRCodeGenerator with no SSR
+const QRCodeGenerator = dynamic(() => import('@/components/QRCodeGenerator'), {
+  ssr: false,
+  loading: () => (
+    <Box
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      minHeight="100vh"
+    >
+      Cargando...
+    </Box>
+  ),
+})
 
 export default function Home() {
   return (
