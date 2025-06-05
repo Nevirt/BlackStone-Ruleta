@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import jwt from 'jsonwebtoken'
+import { isTokenUsed, markTokenAsUsed, getUsedTokens } from '../tokenStore'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_secret_key'
 
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
     const { token } = await request.json()
 
     console.log('Intentando marcar token como usado:', token)
-    console.log('Estado actual de tokens usados:', Array.from(usedTokens))
+    console.log('Estado actual de tokens usados:', getUsedTokens())
 
     if (!token) {
       return NextResponse.json(
@@ -25,18 +26,18 @@ export async function POST(request: Request) {
       jwt.verify(token, JWT_SECRET)
 
       // Verificar si el token ya está usado
-      if (usedTokens.has(token)) {
+      if (isTokenUsed(token)) {
         console.log('Token ya estaba marcado como usado')
         return NextResponse.json({
-          success: false,
+          success: true,
           message: 'Token ya fue usado'
         })
       }
 
       // Marcar el token como usado
-      usedTokens.add(token)
+      markTokenAsUsed(token)
       console.log('Token marcado como usado exitosamente')
-      console.log('Nuevo estado de tokens usados:', Array.from(usedTokens))
+      console.log('Nuevo estado de tokens usados:', getUsedTokens())
 
       return NextResponse.json({
         success: true,

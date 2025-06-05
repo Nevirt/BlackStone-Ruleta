@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import jwt from 'jsonwebtoken'
+import { isTokenUsed, getUsedTokens } from '../tokenStore'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_secret_key'
 
-// Compartimos el Set de tokens usados entre todas las rutas
-import { usedTokens } from '../use/route'
+// Almacenamiento global de tokens usados
+export const usedTokens = new Set<string>()
 
 export async function GET(request: Request) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
     const token = searchParams.get('token')
 
     console.log('Verificando token:', token)
-    console.log('Tokens usados:', Array.from(usedTokens))
+    console.log('Estado actual de tokens usados:', getUsedTokens())
 
     if (!token) {
       return NextResponse.json(
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
       // Verificar que el token sea válido
       jwt.verify(token, JWT_SECRET)
 
-      const isUsed = usedTokens.has(token)
+      const isUsed = isTokenUsed(token)
       console.log('¿Token usado?:', isUsed)
 
       return NextResponse.json({
