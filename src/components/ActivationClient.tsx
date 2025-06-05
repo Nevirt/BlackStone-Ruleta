@@ -10,11 +10,15 @@ export default function ActivationClient() {
   const [message, setMessage] = useState('Activando ruleta...')
 
   useEffect(() => {
+    let mounted = true
+
     const activateToken = async () => {
-      const token = searchParams.get('token')
+      const token = searchParams?.get('token')
       if (!token) {
-        setStatus('error')
-        setMessage('Token no proporcionado')
+        if (mounted) {
+          setStatus('error')
+          setMessage('Token no proporcionado')
+        }
         return
       }
 
@@ -27,12 +31,16 @@ export default function ActivationClient() {
           body: JSON.stringify({ token }),
         })
 
+        if (!mounted) return
+
         if (response.ok) {
           setStatus('success')
           setMessage('¡Ruleta activada!')
           // Cerramos la ventana/pestaña después de un breve momento
           setTimeout(() => {
-            window.close()
+            if (mounted && typeof window !== 'undefined') {
+              window.close()
+            }
           }, 1500)
         } else {
           const data = await response.json()
@@ -40,14 +48,25 @@ export default function ActivationClient() {
           setMessage(data.error || 'Error al activar la ruleta')
         }
       } catch (error) {
-        console.error('Error activating token:', error)
-        setStatus('error')
-        setMessage('Error de conexión')
+        if (mounted) {
+          console.error('Error activating token:', error)
+          setStatus('error')
+          setMessage('Error de conexión')
+        }
       }
     }
 
     activateToken()
+
+    return () => {
+      mounted = false
+    }
   }, [searchParams])
+
+  // Verificamos que estamos en el cliente
+  if (typeof window === 'undefined') {
+    return null
+  }
 
   return (
     <Box

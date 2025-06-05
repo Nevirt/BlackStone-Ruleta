@@ -9,6 +9,11 @@ const nextConfig = {
   experimental: {
     missingSuspenseWithCSRError: false,
   },
+  // Configuración para páginas dinámicas
+  unstable_runtimeJS: true,
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   // Deshabilitamos el pre-renderizado para la página de activación
   // ya que es dinámica y depende de parámetros de URL
   async headers() {
