@@ -289,7 +289,7 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
             />
           </Box>
 
-          {winningAmount !== null && !isSpinning && (
+          {winningAmount !== null && (
             <Box textAlign="center">
               <Typography variant="h4" component="div" color="white" gutterBottom>
                 ¡Felicitaciones!

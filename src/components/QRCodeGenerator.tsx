@@ -72,7 +72,11 @@ export default function QRCodeGenerator() {
       }
 
       setToken(data.token)
-      const qrUrl = `${window.location.origin}/ruleta?tkn=${data.token}`
+      // Use a safe way to get the base URL that works in both client and server
+      const baseUrl = typeof window !== 'undefined' 
+        ? window.location.origin 
+        : process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+      const qrUrl = `${baseUrl}/ruleta?tkn=${data.token}`
       setQrValue(qrUrl)
     } catch (err) {
       setError('Error al generar el código QR')
@@ -132,7 +136,7 @@ export default function QRCodeGenerator() {
               Generar QR
             </Button>
 
-            {qrValue && !showRoulette && (
+            {qrValue && (
               <Fade in={true}>
                 <Box sx={{ 
                   mt: 3, 
