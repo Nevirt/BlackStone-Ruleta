@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { Box, Typography, CircularProgress } from '@mui/material'
-import { Button } from '@mui/material'
+import { Box, Typography, CircularProgress, Button } from '@mui/material'
 
 export default function ActivationClient() {
   const searchParams = useSearchParams()
@@ -13,16 +12,23 @@ export default function ActivationClient() {
 
   useEffect(() => {
     const activateToken = async () => {
-      const token = searchParams?.get('tkn') // Cambiado de 'token' a 'tkn' para coincidir con el QR
-      console.log('Token recibido:', token)
+      // Obtener el token de la URL
+      const params = new URLSearchParams(window.location.search)
+      const token = params.get('tkn')
+      
+      console.log('Activando con token:', token)
+      console.log('URL actual:', window.location.href)
+      console.log('Parámetros de búsqueda:', Object.fromEntries(params.entries()))
 
       if (!token) {
+        console.error('No se encontró token en la URL')
         setStatus('error')
-        setMessage('Token no proporcionado')
+        setMessage('No se proporcionó un token')
         return
       }
 
       try {
+        console.log('Enviando solicitud al servidor...')
         const response = await fetch('/api/token/use', {
           method: 'POST',
           headers: {
@@ -44,18 +50,20 @@ export default function ActivationClient() {
             }
           }, 1500)
         } else {
+          console.error('Error en la respuesta del servidor:', data)
           setStatus('error')
           setMessage(data.error || 'Error al activar la ruleta')
         }
       } catch (error) {
-        console.error('Error activating token:', error)
+        console.error('Error al activar token:', error)
         setStatus('error')
         setMessage('Error de conexión')
       }
     }
 
+    // Ejecutar solo una vez al montar el componente
     activateToken()
-  }, [searchParams])
+  }, []) // Eliminamos searchParams de las dependencias para evitar múltiples llamadas
 
   const handleBack = () => {
     router.push('/')
@@ -71,25 +79,53 @@ export default function ActivationClient() {
       bgcolor="black"
       color="white"
       gap={2}
+      p={3}
     >
-      {status === 'activating' && <CircularProgress color="inherit" size={40} />}
-      <Typography 
-        variant="h6" 
-        align="center"
-        color={status === 'error' ? 'error' : 'inherit'}
-        sx={{ mb: 2 }}
-      >
-        {message}
-      </Typography>
-      {status === 'error' && (
-        <Button 
-          variant="contained" 
-          color="primary"
-          onClick={handleBack}
-          sx={{ mt: 2 }}
+      {status === 'activating' && (
+        <>
+          <CircularProgress color="inherit" size={40} />
+          <Typography variant="h6" align="center">
+            Activando ruleta...
+          </Typography>
+        </>
+      )}
+      
+      {status === 'success' && (
+        <Typography 
+          variant="h6" 
+          align="center"
+          color="success.main"
         >
-          Volver al inicio
-        </Button>
+          {message}
+        </Typography>
+      )}
+      
+      {status === 'error' && (
+        <>
+          <Typography 
+            variant="h6" 
+            align="center"
+            color="error"
+            gutterBottom
+          >
+            Error
+          </Typography>
+          <Typography 
+            variant="body1" 
+            align="center"
+            color="error"
+            sx={{ mb: 2 }}
+          >
+            {message}
+          </Typography>
+          <Button 
+            variant="contained" 
+            color="primary"
+            onClick={handleBack}
+          >
+            Volver al inicio
+          </Button>
+        </>
       )}
     </Box>
   )
