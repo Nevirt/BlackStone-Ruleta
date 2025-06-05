@@ -3,12 +3,6 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Box, Typography, CircularProgress, Button } from '@mui/material'
-import { Metadata } from 'next'
-
-export const metadata: Metadata = {
-  title: 'Activando Ruleta - BlackStone',
-  description: 'Activación de ruleta BlackStone',
-}
 
 export default function ActivarPage() {
   const searchParams = useSearchParams()
