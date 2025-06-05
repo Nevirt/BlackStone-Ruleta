@@ -19,23 +19,38 @@ export default function QRCodeGenerator() {
   useEffect(() => {
     let intervalId: NodeJS.Timeout
 
-    if (token && !isQRUsed) {
-      intervalId = setInterval(async () => {
-        try {
-          const response = await fetch(`/api/token/verify?token=${token}`)
-          const data = await response.json()
+    const checkToken = async () => {
+      if (!token || isQRUsed) return
+
+      try {
+        const response = await fetch(`/api/token/verify?token=${token}`)
+        const data = await response.json()
+        
+        if (data.used) {
+          console.log('Token usado detectado, activando ruleta...')
+          setIsQRUsed(true)
+          // Esperamos un momento antes de mostrar la ruleta
+          setTimeout(() => {
+            setShowRoulette(true)
+            // Limpiamos el QR después de mostrar la ruleta
+            setQrValue('')
+          }, 1000)
           
-          if (data.used) {
-            setIsQRUsed(true)
-            setTimeout(() => {
-              setShowRoulette(true)
-            }, 1500)
+          // Limpiamos el intervalo una vez que el token ha sido usado
+          if (intervalId) {
+            clearInterval(intervalId)
           }
-        } catch (err) {
-          console.error('Error checking token status:', err)
         }
-      }, 2000)
+      } catch (err) {
+        console.error('Error checking token status:', err)
+      }
     }
+
+    // Verificamos inmediatamente al montar el componente
+    checkToken()
+
+    // Configuramos la verificación periódica cada 1 segundo
+    intervalId = setInterval(checkToken, 1000)
 
     return () => {
       if (intervalId) {
@@ -108,13 +123,21 @@ export default function QRCodeGenerator() {
           width: '100%',
           maxWidth: 600,
           mx: 'auto',
-          display: !showRoulette ? 'block' : 'none'
+          display: !showRoulette ? 'flex' : 'none',
+          flexDirection: 'column',
+          alignItems: 'center'
         }}>
           <Typography variant="h4" component="h1" gutterBottom align="center" sx={{ mb: 4 }}>
             BlackStone - Generador QR
           </Typography>
           
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
+          <Box component="form" onSubmit={handleSubmit} sx={{ 
+            mt: 3,
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center'
+          }}>
             <TextField
               fullWidth
               label="Monto en Guaraníes"
