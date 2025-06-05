@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Box, TextField, Button, Typography, Fade, useTheme, useMediaQuery } from '@mui/material'
+import { useState, useEffect, useCallback } from 'react'
+import { Box, TextField, Button, Typography, Fade, useTheme, useMediaQuery, CircularProgress } from '@mui/material'
 import QRCode from 'react-qr-code'
 import RouletteWheel from './RouletteWheel'
 
@@ -12,52 +12,61 @@ export default function QRCodeGenerator() {
   const [token, setToken] = useState('')
   const [showRoulette, setShowRoulette] = useState(false)
   const [isQRUsed, setIsQRUsed] = useState(false)
+  const [isChecking, setIsChecking] = useState(false)
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
+
+  const checkToken = useCallback(async () => {
+    if (!token || isQRUsed || !qrValue) return
+
+    try {
+      setIsChecking(true)
+      console.log('Verificando token:', token)
+      
+      const response = await fetch(`/api/token/verify?token=${token}`)
+      const data = await response.json()
+      
+      console.log('Respuesta de verificación:', data)
+      
+      if (data.used) {
+        console.log('Token usado detectado, activando ruleta...')
+        setIsQRUsed(true)
+        // Esperamos un momento antes de mostrar la ruleta
+        setTimeout(() => {
+          setShowRoulette(true)
+          // Limpiamos el QR después de mostrar la ruleta
+          setQrValue('')
+        }, 1000)
+      }
+    } catch (err) {
+      console.error('Error checking token status:', err)
+    } finally {
+      setIsChecking(false)
+    }
+  }, [token, isQRUsed, qrValue])
 
   // Verificar periódicamente si el token ha sido usado
   useEffect(() => {
     let intervalId: NodeJS.Timeout
 
-    const checkToken = async () => {
-      if (!token || isQRUsed) return
-
-      try {
-        const response = await fetch(`/api/token/verify?token=${token}`)
-        const data = await response.json()
-        
-        if (data.used) {
-          console.log('Token usado detectado, activando ruleta...')
-          setIsQRUsed(true)
-          // Esperamos un momento antes de mostrar la ruleta
-          setTimeout(() => {
-            setShowRoulette(true)
-            // Limpiamos el QR después de mostrar la ruleta
-            setQrValue('')
-          }, 1000)
-          
-          // Limpiamos el intervalo una vez que el token ha sido usado
-          if (intervalId) {
-            clearInterval(intervalId)
-          }
-        }
-      } catch (err) {
-        console.error('Error checking token status:', err)
-      }
+    // Verificamos inmediatamente al montar el componente o cuando cambia el token
+    if (token && !isQRUsed) {
+      checkToken()
     }
 
-    // Verificamos inmediatamente al montar el componente
-    checkToken()
-
     // Configuramos la verificación periódica cada 1 segundo
-    intervalId = setInterval(checkToken, 1000)
+    if (token && !isQRUsed) {
+      intervalId = setInterval(checkToken, 1000)
+      console.log('Iniciando verificación periódica para token:', token)
+    }
 
     return () => {
       if (intervalId) {
         clearInterval(intervalId)
+        console.log('Deteniendo verificación periódica')
       }
     }
-  }, [token, isQRUsed])
+  }, [token, isQRUsed, checkToken])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -73,6 +82,7 @@ export default function QRCodeGenerator() {
     }
 
     try {
+      console.log('Generando nuevo token para monto:', amount)
       const response = await fetch('/api/token', {
         method: 'POST',
         headers: {
@@ -87,6 +97,7 @@ export default function QRCodeGenerator() {
         throw new Error(data.error || 'Error al generar el token')
       }
 
+      console.log('Token generado exitosamente')
       setToken(data.token)
       // Generamos una URL que activará la ruleta cuando se escanee
       const currentUrl = window.location.origin
@@ -198,6 +209,14 @@ export default function QRCodeGenerator() {
                   <Typography variant="body1" sx={{ mt: 3, textAlign: 'center', fontWeight: 'medium' }}>
                     Escanee el código QR para activar la ruleta
                   </Typography>
+                  {isChecking && (
+                    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CircularProgress size={20} />
+                      <Typography variant="body2" color="text.secondary">
+                        Verificando estado...
+                      </Typography>
+                    </Box>
+                  )}
                   {isQRUsed && (
                     <Typography variant="body1" color="primary" sx={{ mt: 2, fontWeight: 'bold' }}>
                       ¡Código QR escaneado! Preparando ruleta...

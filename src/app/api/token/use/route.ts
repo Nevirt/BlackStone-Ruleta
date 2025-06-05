@@ -3,12 +3,15 @@ import jwt from 'jsonwebtoken'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'default_secret_key'
 
-// En una aplicación real, esto debería ser una base de datos
-const usedTokens = new Set<string>()
+// Exportamos el Set de tokens usados para compartirlo entre rutas
+export const usedTokens = new Set<string>()
 
 export async function POST(request: Request) {
   try {
     const { token } = await request.json()
+
+    console.log('Intentando marcar token como usado:', token)
+    console.log('Estado actual de tokens usados:', Array.from(usedTokens))
 
     if (!token) {
       return NextResponse.json(
@@ -21,21 +24,33 @@ export async function POST(request: Request) {
       // Verificar que el token sea válido
       jwt.verify(token, JWT_SECRET)
 
+      // Verificar si el token ya está usado
+      if (usedTokens.has(token)) {
+        console.log('Token ya estaba marcado como usado')
+        return NextResponse.json({
+          success: false,
+          message: 'Token ya fue usado'
+        })
+      }
+
       // Marcar el token como usado
       usedTokens.add(token)
+      console.log('Token marcado como usado exitosamente')
+      console.log('Nuevo estado de tokens usados:', Array.from(usedTokens))
 
       return NextResponse.json({
         success: true,
         message: 'Token marcado como usado exitosamente'
       })
     } catch (err) {
+      console.error('Error al verificar token:', err)
       return NextResponse.json(
         { error: 'Token inválido o expirado' },
         { status: 400 }
       )
     }
   } catch (error) {
-    console.error('Error marking token as used:', error)
+    console.error('Error al marcar token como usado:', error)
     return NextResponse.json(
       { error: 'Error al marcar el token como usado' },
       { status: 500 }
