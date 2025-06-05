@@ -97,11 +97,12 @@ export default function QRCodeGenerator() {
         throw new Error(data.error || 'Error al generar el token')
       }
 
-      console.log('Token generado exitosamente')
+      console.log('Token generado exitosamente:', data.token)
       setToken(data.token)
       // Generamos una URL que activará la ruleta cuando se escanee
       const currentUrl = window.location.origin
-      const activationUrl = `${currentUrl}/activar?token=${data.token}`
+      const activationUrl = `${currentUrl}/activar?tkn=${data.token}`
+      console.log('URL de activación generada:', activationUrl)
       setQrValue(activationUrl)
     } catch (err) {
       setError('Error al generar el código QR')
