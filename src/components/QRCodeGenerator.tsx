@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Box, TextField, Button, Typography, Fade } from '@mui/material'
+import { Box, TextField, Button, Typography, Fade, useTheme, useMediaQuery } from '@mui/material'
 import QRCode from 'react-qr-code'
 import RouletteWheel from './RouletteWheel'
 
@@ -12,6 +12,8 @@ export default function QRCodeGenerator() {
   const [token, setToken] = useState('')
   const [showRoulette, setShowRoulette] = useState(false)
   const [isQRUsed, setIsQRUsed] = useState(false)
+  const theme = useTheme()
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'))
 
   // Verificar periódicamente si el token ha sido usado
   useEffect(() => {
@@ -25,7 +27,6 @@ export default function QRCodeGenerator() {
           
           if (data.used) {
             setIsQRUsed(true)
-            // Esperar un momento antes de mostrar la ruleta
             setTimeout(() => {
               setShowRoulette(true)
             }, 1500)
@@ -33,7 +34,7 @@ export default function QRCodeGenerator() {
         } catch (err) {
           console.error('Error checking token status:', err)
         }
-      }, 2000) // Verificar cada 2 segundos
+      }, 2000)
     }
 
     return () => {
@@ -72,12 +73,8 @@ export default function QRCodeGenerator() {
       }
 
       setToken(data.token)
-      // Use a safe way to get the base URL that works in both client and server
-      const baseUrl = typeof window !== 'undefined' 
-        ? window.location.origin 
-        : process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-      const qrUrl = `${baseUrl}/ruleta?tkn=${data.token}`
-      setQrValue(qrUrl)
+      // Solo usamos el token como valor del QR, ya que no necesitamos abrir una URL
+      setQrValue(data.token)
     } catch (err) {
       setError('Error al generar el código QR')
       console.error(err)
@@ -92,6 +89,8 @@ export default function QRCodeGenerator() {
     setIsQRUsed(false)
   }
 
+  const qrSize = isMobile ? Math.min(window.innerWidth - 64, 300) : 300
+
   return (
     <Box sx={{ 
       minHeight: '100vh',
@@ -99,7 +98,8 @@ export default function QRCodeGenerator() {
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      py: 4
+      py: 4,
+      px: 2
     }}>
       <Fade in={!showRoulette} timeout={500}>
         <Box sx={{ 
@@ -108,7 +108,7 @@ export default function QRCodeGenerator() {
           mx: 'auto',
           display: !showRoulette ? 'block' : 'none'
         }}>
-          <Typography variant="h4" component="h1" gutterBottom align="center">
+          <Typography variant="h4" component="h1" gutterBottom align="center" sx={{ mb: 4 }}>
             BlackStone - Generador QR
           </Typography>
           
@@ -123,6 +123,10 @@ export default function QRCodeGenerator() {
               error={!!error}
               helperText={error}
               sx={{ mb: 2 }}
+              inputProps={{
+                min: 0,
+                step: 1000,
+              }}
             />
             
             <Button
@@ -143,23 +147,34 @@ export default function QRCodeGenerator() {
                   display: 'flex', 
                   flexDirection: 'column', 
                   alignItems: 'center',
-                  bgcolor: 'background.paper',
-                  p: 3,
+                  bgcolor: 'white',
+                  p: 4,
                   borderRadius: 2,
-                  boxShadow: 1
+                  boxShadow: 3
                 }}>
-                  <QRCode 
-                    value={qrValue} 
-                    size={256}
-                    level="H"
-                    fgColor="#000000"
-                    bgColor="#ffffff"
-                  />
-                  <Typography variant="body2" sx={{ mt: 2 }}>
-                    Escanee el código QR para acceder a la ruleta
+                  <Box sx={{ 
+                    p: 2,
+                    bgcolor: 'white',
+                    borderRadius: 1,
+                    width: qrSize,
+                    height: qrSize,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center'
+                  }}>
+                    <QRCode 
+                      value={qrValue} 
+                      size={qrSize - 32}
+                      level="H"
+                      fgColor="#000000"
+                      bgColor="#ffffff"
+                    />
+                  </Box>
+                  <Typography variant="body1" sx={{ mt: 3, textAlign: 'center', fontWeight: 'medium' }}>
+                    Escanee el código QR para activar la ruleta
                   </Typography>
                   {isQRUsed && (
-                    <Typography variant="body2" color="primary" sx={{ mt: 1, fontWeight: 'bold' }}>
+                    <Typography variant="body1" color="primary" sx={{ mt: 2, fontWeight: 'bold' }}>
                       ¡Código QR escaneado! Preparando ruleta...
                     </Typography>
                   )}
