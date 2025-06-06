@@ -1,7 +1,12 @@
-import dynamic from 'next/dynamic'
-import { Box, Container } from '@mui/material'
+'use client'
 
-// Dynamically import RouletteWheel with no SSR
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Box, Container, Typography, CircularProgress } from '@mui/material'
+import dynamic from 'next/dynamic'
+import jwt from 'jsonwebtoken'
+
+// Importación dinámica de la ruleta
 const RouletteWheel = dynamic(() => import('@/components/RouletteWheel'), {
   ssr: false,
   loading: () => (
@@ -13,15 +18,70 @@ const RouletteWheel = dynamic(() => import('@/components/RouletteWheel'), {
       bgcolor="black"
       color="white"
     >
-      Cargando...
+      <CircularProgress color="inherit" />
     </Box>
   ),
 })
 
 export default function RuletaPage() {
+  const searchParams = useSearchParams()
+  const [amount, setAmount] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const token = searchParams?.get('tkn')
+    
+    if (!token) {
+      setError('No se proporcionó un token')
+      return
+    }
+
+    try {
+      const decoded = jwt.decode(token) as { amount: number }
+      if (decoded && decoded.amount) {
+        setAmount(decoded.amount)
+      } else {
+        setError('Token inválido')
+      }
+    } catch (error) {
+      console.error('Error al decodificar token:', error)
+      setError('Error al procesar el token')
+    }
+  }, [searchParams])
+
+  if (error) {
+    return (
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        minHeight="100vh"
+        bgcolor="black"
+        color="white"
+      >
+        <Typography variant="h6">{error}</Typography>
+      </Box>
+    )
+  }
+
+  if (!amount) {
+    return (
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        minHeight="100vh"
+        bgcolor="black"
+        color="white"
+      >
+        <CircularProgress color="inherit" />
+      </Box>
+    )
+  }
+
   return (
     <Container maxWidth="lg" sx={{ p: 0 }}>
-      <RouletteWheel />
+      <RouletteWheel amount={amount} />
     </Container>
   )
 } 
