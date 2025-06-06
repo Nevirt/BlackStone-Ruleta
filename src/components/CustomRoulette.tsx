@@ -38,15 +38,32 @@ export default function CustomRoulette({
       const segmentAngle = 360 / segments.length
       const segmentStart = (targetSegment * segmentAngle) - 90
       const segmentCenter = segmentStart + (segmentAngle / 2)
-      const targetAngle = segmentCenter // Cambiado: removí el signo negativo
       
-      // Debug temporal
+      // Debug: mostrar posiciones antes y después de la rotación
+      console.log(`=== ANÁLISIS DE ROTACIÓN ===`)
       console.log(`Segmento objetivo: ${targetSegment} (${segments[targetSegment]})`)
-      console.log(`Centro calculado: ${segmentCenter}°, Rotación: ${targetAngle}°`)
+      console.log(`Centro inicial del segmento: ${segmentCenter}°`)
+      
+      // Probar diferentes enfoques para el cálculo
+      const targetAngle1 = segmentCenter
+      const targetAngle2 = -segmentCenter  
+      const targetAngle3 = 90 - segmentCenter
+      const targetAngle4 = segmentCenter - 90
+      
+      console.log(`Opción 1 (actual): ${targetAngle1}°`)
+      console.log(`Opción 2 (-centro): ${targetAngle2}°`)
+      console.log(`Opción 3 (90-centro): ${targetAngle3}°`)
+      console.log(`Opción 4 (centro-90): ${targetAngle4}°`)
+      
+      // Usar la opción actual por ahora
+      const targetAngle = targetAngle1
       
       // Agregar rotaciones extra para el efecto de giro
       const extraRotations = (3 + Math.random() * 2) * 360
       const finalRotation = targetAngle + extraRotations
+      
+      console.log(`Rotación final aplicada: ${finalRotation}°`)
+      console.log(`========================`)
       
       setRotation(finalRotation)
 
@@ -78,15 +95,10 @@ export default function CustomRoulette({
     const startAngle = (index * segmentAngle) - 90
     const endAngle = ((index + 1) * segmentAngle) - 90
     
-    // Debug temporal - mostrar todos los centros al crear el primer segmento
-    if (index === 0) {
-      console.log('=== POSICIONES DE SEGMENTOS ===')
-      segments.forEach((seg, i) => {
-        const start = (i * segmentAngle) - 90
-        const center = start + (segmentAngle / 2)
-        console.log(`${i}: ${seg} → centro en ${center.toFixed(1)}°`)
-      })
-      console.log('===============================')
+    // Debug: verificar el orden de creación solo para los primeros 3 segmentos
+    if (index < 3) {
+      const center = startAngle + (segmentAngle / 2)
+      console.log(`Creando segmento ${index} (${segments[index]}): ${startAngle}° a ${endAngle}°, centro: ${center}°`)
     }
     
     const startAngleRad = (startAngle * Math.PI) / 180
