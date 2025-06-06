@@ -1,12 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { Box, keyframes } from '@mui/material'
-
-const spinAnimation = keyframes`
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(var(--final-rotation)); }
-`
+import { Box } from '@mui/material'
 
 interface CustomRouletteProps {
   segments: string[]
@@ -33,51 +28,30 @@ export default function CustomRoulette({
     if (isSpinning && !isAnimating) {
       setIsAnimating(true)
       
-      console.log('CustomRoulette - Iniciando giro para segmento:', targetSegment)
-      console.log('CustomRoulette - Segmentos disponibles:', segments)
-      
       // Limpiar timeout anterior si existe
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current)
         timeoutRef.current = null
       }
       
-      // Calcular la rotación para que el segmento objetivo quede bajo el puntero (arriba)
+      // Calcular la rotación para que el segmento objetivo quede bajo el puntero
       const segmentAngle = 360 / segments.length
-      
-      console.log('CustomRoulette - Ángulo por segmento:', segmentAngle)
-      console.log('CustomRoulette - Segmento objetivo:', targetSegment, '=', segments[targetSegment])
-      
-      // Calcular el centro del segmento objetivo
-      // Los segmentos empiezan desde -90° y van en sentido horario
       const segmentStart = (targetSegment * segmentAngle) - 90
       const segmentCenter = segmentStart + (segmentAngle / 2)
-      
-      // Para que el centro del segmento quede en 0° (donde está el puntero)
-      // necesitamos rotar en sentido contrario al centro actual
       const targetAngle = -segmentCenter
       
-      console.log('CustomRoulette - Centro del segmento objetivo:', segmentCenter + '°')
-      console.log('CustomRoulette - Rotación necesaria para centrar:', targetAngle + '°')
-      
-      // Agregar rotaciones extra para el efecto de giro (3-5 vueltas completas)
+      // Agregar rotaciones extra para el efecto de giro
       const extraRotations = (3 + Math.random() * 2) * 360
       const finalRotation = targetAngle + extraRotations
       
-      console.log('CustomRoulette - Ángulo objetivo calculado:', targetAngle)
-      console.log('CustomRoulette - Rotación final:', finalRotation)
-      console.log('CustomRoulette - Posición final esperada: segmento', targetSegment, 'debería quedar arriba')
-      
       setRotation(finalRotation)
 
-      // Simular el tiempo de la animación usando ref
+      // Ejecutar callback después de la animación
       timeoutRef.current = setTimeout(() => {
-        console.log('CustomRoulette - Timeout ejecutado, llamando onSpinComplete')
         setIsAnimating(false)
         onSpinComplete()
-        console.log('CustomRoulette - onSpinComplete llamado')
         timeoutRef.current = null
-      }, 3000) // 3 segundos de animación
+      }, 3000)
     }
   }, [isSpinning, targetSegment, segments.length, onSpinComplete, isAnimating])
 
@@ -85,7 +59,6 @@ export default function CustomRoulette({
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
-        console.log('CustomRoulette - Limpiando timeout en unmount')
         clearTimeout(timeoutRef.current)
         timeoutRef.current = null
       }
@@ -98,20 +71,8 @@ export default function CustomRoulette({
 
   // Crear los segmentos SVG
   const createSegment = (index: number) => {
-    // Empezar desde arriba (-90°) y ir en sentido horario
     const startAngle = (index * segmentAngle) - 90
     const endAngle = ((index + 1) * segmentAngle) - 90
-    
-    // Debug: mostrar posición de cada segmento solo para el primer render
-    if (index === 0) {
-      console.log('CustomRoulette - Creando segmentos:')
-      for (let i = 0; i < segments.length; i++) {
-        const segStart = (i * segmentAngle) - 90
-        const segEnd = ((i + 1) * segmentAngle) - 90
-        const segCenter = segStart + (segmentAngle / 2)
-        console.log(`Segmento ${i} (${segments[i]}): ${segStart.toFixed(1)}° a ${segEnd.toFixed(1)}°, centro: ${segCenter.toFixed(1)}°`)
-      }
-    }
     
     const startAngleRad = (startAngle * Math.PI) / 180
     const endAngleRad = (endAngle * Math.PI) / 180

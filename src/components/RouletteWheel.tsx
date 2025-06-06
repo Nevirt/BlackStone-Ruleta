@@ -75,10 +75,7 @@ export default function RouletteWheel() {
   const [countdown, setCountdown] = useState(5)
   const [error, setError] = useState<string | null>(null)
 
-  // Debug del estado
-  useEffect(() => {
-    console.log('Estado actual del juego:', { gameState, winningAmount, mustSpin })
-  }, [gameState, winningAmount, mustSpin])
+
 
   // Para confetti
   const [windowSize, setWindowSize] = useState({
@@ -214,12 +211,6 @@ export default function RouletteWheel() {
       return
     }
     
-    console.log('Segmento seleccionado:', randomIdx)
-    console.log('Porcentaje que debería mostrar:', `${Math.round(selectedMultiplier * 100)}%`)
-    console.log('Monto inicial:', amount)
-    console.log('Multiplicador usado:', selectedMultiplier)
-    console.log('Premio calculado:', Math.round(amount * selectedMultiplier))
-    
     setPrizeIndex(randomIdx)
     setGameState('spinning')
     setMustSpin(true)
@@ -227,12 +218,8 @@ export default function RouletteWheel() {
 
   // --------- Callback cuando la ruleta para ---------
   const handleStopSpinning = useCallback(() => {
-    console.log('handleStopSpinning - EJECUTADO')
-    console.log('handleStopSpinning - Estado actual:', { prizeIndex, amount, gameState })
-    
     // Validar índice
     if (prizeIndex < 0 || prizeIndex >= validMultipliers.length) {
-      console.error('Índice de premio inválido:', prizeIndex)
       setError('Error en el cálculo del premio')
       setGameState('error')
       return
@@ -242,7 +229,6 @@ export default function RouletteWheel() {
     
     // Validar multiplicador
     if (typeof multiplier !== 'number' || isNaN(multiplier) || !isFinite(multiplier)) {
-      console.error('Multiplicador inválido:', multiplier)
       setError('Error en el cálculo del premio')
       setGameState('error')
       return
@@ -250,7 +236,6 @@ export default function RouletteWheel() {
     
     // Validar monto
     if (typeof amount !== 'number' || isNaN(amount) || !isFinite(amount) || amount <= 0) {
-      console.error('Monto inválido:', amount)
       setError('Error en el monto base')
       setGameState('error')
       return
@@ -258,17 +243,10 @@ export default function RouletteWheel() {
     
     const finalAmount = Math.round(amount * multiplier)
     
-    console.log('onStopSpinning - Segmento donde paró:', prizeIndex)
-    console.log('onStopSpinning - Multiplicador:', multiplier)
-    console.log('onStopSpinning - Monto base:', amount)
-    console.log('onStopSpinning - Premio final:', finalAmount)
-    
     setWinningAmount(finalAmount)
     setMustSpin(false)
     setGameState('finished')
-    
-    console.log('handleStopSpinning - Estado cambiado a finished con premio:', finalAmount)
-  }, [prizeIndex, amount]) // Removí gameState de las dependencias para estabilizar el callback
+  }, [prizeIndex, amount])
 
   // --------- Renderizado condicional por estado ---------
   if (gameState === 'error' || error) {
@@ -455,10 +433,7 @@ export default function RouletteWheel() {
             </Box>
 
             {/* Mensaje de premio */}
-            {(() => {
-              console.log('Renderizando mensaje de premio - gameState:', gameState, 'winningAmount:', winningAmount)
-              return gameState === 'finished' && winningAmount !== null
-            })() && (
+            {gameState === 'finished' && winningAmount !== null && (
               <Box
                 sx={{
                   textAlign: 'center',
