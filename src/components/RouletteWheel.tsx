@@ -45,7 +45,6 @@ interface TokenData {
 const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
-const SPIN_DURATION = 4.5 // Duración en segundos
 
 // Definimos la animación de rotación simple
 const rotateAnimation = keyframes`
@@ -106,7 +105,6 @@ export default function RouletteWheel() {
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
   const [finalRotation, setFinalRotation] = useState(0)
-  const [prizeNumber, setPrizeNumber] = useState(0)
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
@@ -227,17 +225,33 @@ export default function RouletteWheel() {
   const spinWheel = () => {
     if (isSpinning) return
 
+    // Calculamos el segmento ganador de forma aleatoria
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    setPrizeNumber(randomSegment)
+    
     setIsSpinning(true)
 
-    // Esperamos a que termine el giro para mostrar el resultado
+    // Calculamos la rotación final
+    const spins = 5 // Número de vueltas completas
+    const segmentAngle = 360 / SEGMENTS
+    const finalAngle = (spins * 360) + (randomSegment * segmentAngle)
+    setFinalRotation(finalAngle)
+
+    // Importante: Como la ruleta gira en sentido horario y el índice 0 está en la parte superior,
+    // necesitamos ajustar el índice del multiplicador.
+    // Los segmentos van en sentido horario desde la parte superior:
+    // 5%, 10%, 15%, 20%, 25%, 30%, 35%, 40%, 45%, 50%
+    console.log('Segmento seleccionado:', randomSegment)
+    console.log('Porcentaje que debería mostrar:', MULTIPLIERS[randomSegment] * 100 + '%')
+    
     setTimeout(() => {
       const multiplier = MULTIPLIERS[randomSegment]
       const finalAmount = amount * multiplier
+      console.log('Monto inicial:', amount)
+      console.log('Multiplicador usado:', multiplier)
+      console.log('Premio calculado:', finalAmount)
       setWinningAmount(finalAmount)
       setIsSpinning(false)
-    }, SPIN_DURATION * 1000)
+    }, 4500)
   }
 
   // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
@@ -350,15 +364,13 @@ export default function RouletteWheel() {
               left: 0,
               right: 0,
               bottom: 0,
-              gap: 4,
-              transition: 'transform 0.5s ease-in-out',
-              transform: winningAmount && !isSpinning ? 'translateY(-15vh)' : 'none'
+              gap: 4
             }}
           >
             {!winningAmount && (
-              <Typography 
-                variant="h4" 
-                gutterBottom 
+              <Typography
+                variant="h4"
+                gutterBottom
                 sx={{
                   fontWeight: 'bold',
                   background: 'linear-gradient(45deg, #FFF 30%, #AAA 90%)',
@@ -384,7 +396,11 @@ export default function RouletteWheel() {
                 position: 'relative',
                 display: 'flex',
                 justifyContent: 'center',
-                alignItems: 'center'
+                alignItems: 'center',
+                animation: winningAmount && !isSpinning
+                  ? `${moveUpAnimation} 1s cubic-bezier(0.4, 0, 0.2, 1) forwards`
+                  : 'none',
+                transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
               }}
             >
               {/* Puntero dorado */}
@@ -404,6 +420,7 @@ export default function RouletteWheel() {
                 }}
               />
 
+              {/* Contenedor de la ruleta */}
               <Box
                 sx={{
                   width: '100%',
@@ -411,12 +428,18 @@ export default function RouletteWheel() {
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
-                  position: 'relative'
+                  position: 'relative',
+                  '--final-rotation': `${finalRotation}deg`,
+                  animation: isSpinning 
+                    ? `${rotateAnimation} 4.5s cubic-bezier(0.25, 0.1, 0.25, 1)` 
+                    : 'none',
+                  transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`,
+                  transformOrigin: 'center'
                 }}
               >
                 <Wheel
-                  mustStartSpinning={isSpinning}
-                  prizeNumber={prizeNumber}
+                  mustStartSpinning={false}
+                  prizeNumber={0}
                   data={data}
                   backgroundColors={COLORS}
                   textColors={['white']}
@@ -429,7 +452,11 @@ export default function RouletteWheel() {
                   radiusLineWidth={1}
                   fontSize={20}
                   textDistance={85}
-                  spinDuration={SPIN_DURATION}
+                  pointerProps={{
+                    style: {
+                      display: 'none'
+                    }
+                  }}
                 />
               </Box>
             </Box>
