@@ -5,6 +5,12 @@ import { Box, Typography, Fade, keyframes } from '@mui/material'
 import { Wheel } from 'react-custom-roulette'
 import { useSearchParams } from 'next/navigation'
 import jwt from 'jsonwebtoken'
+import dynamic from 'next/dynamic'
+
+// Importamos Confetti de forma dinámica para evitar problemas de SSR
+const Confetti = dynamic(() => import('react-confetti'), {
+  ssr: false
+})
 
 // Keyframes para animaciones
 const pulseAnimation = keyframes`
@@ -60,6 +66,25 @@ export default function RouletteWheel() {
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
   const [finalRotation, setFinalRotation] = useState(0)
+  const [windowSize, setWindowSize] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 0,
+    height: typeof window !== 'undefined' ? window.innerHeight : 0
+  })
+
+  // Actualizar tamaño de ventana para el confeti
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({
+        width: window.innerWidth,
+        height: window.innerHeight
+      })
+    }
+
+    window.addEventListener('resize', handleResize)
+    handleResize()
+
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -219,6 +244,16 @@ export default function RouletteWheel() {
         overflow: 'hidden'
       }}
     >
+      {winningAmount && !isSpinning && (
+        <Confetti
+          width={windowSize.width}
+          height={windowSize.height}
+          numberOfPieces={200}
+          recycle={false}
+          colors={['#FFD700', '#FFA500', '#FF4500', '#FF6B6B', '#4CAF50']}
+        />
+      )}
+
       {showCountdown ? (
         <Box
           sx={{
