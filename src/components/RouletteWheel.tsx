@@ -5,7 +5,6 @@ import { Box, Typography, Fade, keyframes } from '@mui/material'
 import { Wheel } from 'react-custom-roulette'
 import { useSearchParams } from 'next/navigation'
 import jwt from 'jsonwebtoken'
-import confetti from 'canvas-confetti'
 
 // Keyframes para animaciones
 const pulseAnimation = keyframes`
@@ -40,7 +39,6 @@ interface TokenData {
 const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
-const SPIN_DURATION = 5000 // Duración del giro en ms
 
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
@@ -152,7 +150,9 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
-  const launchConfetti = () => {
+  const launchConfetti = async () => {
+    const confetti = (await import('canvas-confetti')).default
+
     const duration = 3000
     const animationEnd = Date.now() + duration
     const defaults = {
@@ -176,14 +176,12 @@ export default function RouletteWheel() {
 
       const particleCount = 50 * (timeLeft / duration)
 
-      // Desde la izquierda
       confetti({
         ...defaults,
         particleCount: Math.floor(particleCount),
         origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
       })
 
-      // Desde la derecha
       confetti({
         ...defaults,
         particleCount: Math.floor(particleCount),
