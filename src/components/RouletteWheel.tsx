@@ -105,6 +105,7 @@ export default function RouletteWheel() {
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
   const [finalRotation, setFinalRotation] = useState(0)
+  const [prizeNumber, setPrizeNumber] = useState(0)
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
@@ -224,35 +225,18 @@ export default function RouletteWheel() {
 
   const spinWheel = () => {
     if (isSpinning) return
-
-    // Calculamos el segmento ganador de forma aleatoria
+  
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    
+    setPrizeNumber(randomSegment)
     setIsSpinning(true)
-
-    // Calculamos la rotación final
-    const spins = 5 // Número de vueltas completas
-    const segmentAngle = 360 / SEGMENTS
-    const finalAngle = (spins * 360) + (randomSegment * segmentAngle)
-    setFinalRotation(finalAngle)
-
-    // Importante: Como la ruleta gira en sentido horario y el índice 0 está en la parte superior,
-    // necesitamos ajustar el índice del multiplicador.
-    // Los segmentos van en sentido horario desde la parte superior:
-    // 5%, 10%, 15%, 20%, 25%, 30%, 35%, 40%, 45%, 50%
-    console.log('Segmento seleccionado:', randomSegment)
-    console.log('Porcentaje que debería mostrar:', MULTIPLIERS[randomSegment] * 100 + '%')
-    
+  
     setTimeout(() => {
       const multiplier = MULTIPLIERS[randomSegment]
       const finalAmount = amount * multiplier
-      console.log('Monto inicial:', amount)
-      console.log('Multiplicador usado:', multiplier)
-      console.log('Premio calculado:', finalAmount)
       setWinningAmount(finalAmount)
       setIsSpinning(false)
     }, 4500)
-  }
+  }  
 
   // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
   const data = MULTIPLIERS.map((multiplier, index) => ({
@@ -429,17 +413,12 @@ export default function RouletteWheel() {
                   justifyContent: 'center',
                   alignItems: 'center',
                   position: 'relative',
-                  '--final-rotation': `${finalRotation}deg`,
-                  animation: isSpinning 
-                    ? `${rotateAnimation} 4.5s cubic-bezier(0.25, 0.1, 0.25, 1)` 
-                    : 'none',
-                  transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`,
                   transformOrigin: 'center'
                 }}
               >
                 <Wheel
-                  mustStartSpinning={false}
-                  prizeNumber={0}
+                  mustStartSpinning={isSpinning}
+                  prizeNumber={prizeNumber}
                   data={data}
                   backgroundColors={COLORS}
                   textColors={['white']}
