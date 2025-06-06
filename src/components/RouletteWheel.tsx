@@ -398,7 +398,7 @@ export default function RouletteWheel() {
               <Box
                 sx={{
                   position: 'absolute',
-                  bottom: -10,
+                  bottom: 10,
                   left: '50%',
                   transform: 'translateX(-50%)',
                   width: 0,
