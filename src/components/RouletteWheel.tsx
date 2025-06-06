@@ -56,6 +56,15 @@ const rotateAnimation = keyframes`
   }
 `
 
+const moveUpAnimation = keyframes`
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-15vh);
+  }
+`
+
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
   const [isSpinning, setIsSpinning] = useState(false)
@@ -348,7 +357,11 @@ export default function RouletteWheel() {
                 position: 'relative',
                 display: 'flex',
                 justifyContent: 'center',
-                alignItems: 'center'
+                alignItems: 'center',
+                animation: winningAmount && !isSpinning
+                  ? `${moveUpAnimation} 1s cubic-bezier(0.4, 0, 0.2, 1) forwards`
+                  : 'none',
+                transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
               }}
             >
               {/* Puntero dorado */}
@@ -402,7 +415,7 @@ export default function RouletteWheel() {
                   textDistance={85}
                   pointerProps={{
                     style: {
-                      display: 'none'  // Oculta el puntero naranja predeterminado
+                      display: 'none'
                     }
                   }}
                 />
@@ -414,7 +427,7 @@ export default function RouletteWheel() {
                 sx={{
                   textAlign: 'center',
                   position: 'absolute',
-                  bottom: '10%',
+                  bottom: '15%',
                   width: '100%',
                   px: 2,
                   animation: `${slideUpAnimation} 0.8s ease-out`
