@@ -125,29 +125,6 @@ export default function RouletteWheel() {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  const verifyToken = useCallback(async (token: string) => {
-    try {
-      const response = await fetch(`/api/token/verify?token=${token}`)
-      const data = await response.json()
-
-      if (!data.valid) {
-        setError('Token inválido o expirado')
-        return false
-      }
-
-      if (data.used) {
-        setError('Este código QR ya ha sido usado')
-        return false
-      }
-
-      return true
-    } catch (error) {
-      console.error('Error verificando token:', error)
-      setError('Error al verificar el token')
-      return false
-    }
-  }, [])
-
   const markTokenAsUsed = useCallback(async (token: string) => {
     try {
       const response = await fetch('/api/token/use', {
@@ -166,6 +143,36 @@ export default function RouletteWheel() {
       return true
     } catch (error) {
       console.error('Error al marcar token como usado:', error)
+      return false
+    }
+  }, [])
+
+  const verifyToken = useCallback(async (token: string) => {
+    try {
+      const response = await fetch(`/api/token/verify?token=${token}`)
+      const data = await response.json()
+
+      if (!data.valid) {
+        setError('Token inválido o expirado')
+        return false
+      }
+
+      if (data.used) {
+        setError('Este código QR ya ha sido usado')
+        return false
+      }
+
+      // Marcamos el token como usado inmediatamente después de verificar que es válido
+      const markAsUsedResponse = await markTokenAsUsed(token)
+      if (!markAsUsedResponse) {
+        setError('Error al activar la ruleta')
+        return false
+      }
+
+      return true
+    } catch (error) {
+      console.error('Error verificando token:', error)
+      setError('Error al verificar el token')
       return false
     }
   }, [])
@@ -210,19 +217,10 @@ export default function RouletteWheel() {
     }
 
     if (showCountdown && countdown === 0) {
-      const token = searchParams?.get('tkn')
-      if (token) {
-        markTokenAsUsed(token).then(success => {
-          if (success) {
-            setShowCountdown(false)
-            spinWheel()
-          } else {
-            setError('Error al activar la ruleta')
-          }
-        })
-      }
+      setShowCountdown(false)
+      spinWheel()
     }
-  }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
+  }, [countdown, showCountdown, tokenVerified])
 
   const spinWheel = () => {
     if (isSpinning) return
