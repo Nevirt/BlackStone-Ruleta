@@ -46,12 +46,15 @@ const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
-// Definimos la animación de rotación
+// Definimos la animación de rotación con una curva de animación más suave
 const rotateAnimation = keyframes`
-  from {
+  0% {
     transform: rotate(0deg);
   }
-  to {
+  80% {
+    transform: rotate(calc(var(--final-rotation) - 30deg));
+  }
+  100% {
     transform: rotate(var(--final-rotation));
   }
 `
@@ -189,20 +192,31 @@ export default function RouletteWheel() {
     if (isSpinning) return
 
     setIsSpinning(true)
+    
+    // Calculamos el segmento ganador de forma aleatoria
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
+    
+    // Calculamos la rotación final para que el segmento quede centrado
     const spins = 5 // Número de vueltas completas
     const segmentAngle = 360 / SEGMENTS
-    const finalAngle = (spins * 360) + (randomSegment * segmentAngle)
+    const halfSegment = segmentAngle / 2 // Para centrar el segmento
+    
+    // La rotación final será: 
+    // - Vueltas completas (5 * 360)
+    // - Más la posición del segmento (randomSegment * segmentAngle)
+    // - Más medio segmento para centrar (halfSegment)
+    // - Más 90 grados para compensar la posición inicial de la ruleta
+    const finalAngle = (spins * 360) + (randomSegment * segmentAngle) + halfSegment + 90
     setFinalRotation(finalAngle)
 
-    // Calculamos el resultado pero esperamos a que termine la animación
-    const multiplier = MULTIPLIERS[randomSegment]
+    // Calculamos el resultado
+    const multiplier = MULTIPLIERS[SEGMENTS - 1 - randomSegment] // Invertimos el índice porque la ruleta gira en sentido horario
     const finalAmount = amount * multiplier
 
     setTimeout(() => {
       setIsSpinning(false)
       setWinningAmount(finalAmount)
-    }, 3000)
+    }, 4000) // Aumentamos un poco el tiempo para que coincida con la nueva animación
   }
 
   const data = MULTIPLIERS.map((multiplier, index) => ({
@@ -347,7 +361,9 @@ export default function RouletteWheel() {
                 filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))',
                 mx: 'auto',
                 '--final-rotation': `${finalRotation}deg`,
-                animation: isSpinning ? `${rotateAnimation} 3s cubic-bezier(0.4, 0, 0.2, 1)` : 'none',
+                animation: isSpinning 
+                  ? `${rotateAnimation} 4s cubic-bezier(0.2, 0, 0.1, 1)` 
+                  : 'none',
                 transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`
               }}
             >
