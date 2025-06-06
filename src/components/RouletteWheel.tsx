@@ -46,16 +46,6 @@ const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
-// Definimos la animación de rotación simple
-const rotateAnimation = keyframes`
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(var(--final-rotation));
-  }
-`
-
 const moveUpAnimation = keyframes`
   0% {
     transform: translateY(0);
@@ -104,7 +94,6 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
-  const [finalRotation, setFinalRotation] = useState(0)
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
@@ -409,11 +398,6 @@ export default function RouletteWheel() {
                   justifyContent: 'center',
                   alignItems: 'center',
                   position: 'relative',
-                  '--final-rotation': `${finalRotation}deg`,
-                  animation: isSpinning
-                    ? `${rotateAnimation} 4.5s cubic-bezier(0.25, 0.1, 0.25, 1)`
-                    : 'none',
-                  transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`,
                   transformOrigin: 'center'
                 }}
               >
@@ -422,11 +406,16 @@ export default function RouletteWheel() {
                   prizeNumber={prizeIndex}
                   onStopSpinning={() => {
                     const multiplier = MULTIPLIERS[prizeIndex]
+                    if (!amount || !multiplier || isNaN(amount) || isNaN(multiplier)) {
+                      console.error('Valores inválidos al calcular premio:', amount, multiplier)
+                      return
+                    }
+                  
                     const finalAmount = amount * multiplier
                     setWinningAmount(finalAmount)
                     setMustSpin(false)
                     setIsSpinning(false)
-                  }}
+                  }}                  
                   data={data}
                   backgroundColors={COLORS}
                   textColors={['white']}
