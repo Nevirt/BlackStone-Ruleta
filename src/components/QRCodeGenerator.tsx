@@ -51,38 +51,80 @@ function QRCodeWithLogo({ value, size, logoSize = 60 }: QRCodeWithLogoProps) {
           ctx.lineWidth = 3
           ctx.stroke()
 
-          // Dibujar montañas de BlackStone simplificadas
+          // Recrear el logo original de BlackStone con montañas complejas
+          const scale = logoSize / 100 // Escalar basado en el tamaño del logo
+          
           ctx.fillStyle = '#000000'
           
-          // Montaña 1 (izquierda)
+          // Primera montaña (izquierda)
           ctx.beginPath()
-          ctx.moveTo(centerX - 25, centerY + 15)
-          ctx.lineTo(centerX - 15, centerY - 10)
-          ctx.lineTo(centerX - 5, centerY + 15)
+          ctx.moveTo(centerX - 30 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX - 15 * scale, centerY - 15 * scale)
+          ctx.lineTo(centerX, centerY + 20 * scale)
           ctx.closePath()
           ctx.fill()
 
-          // Montaña 2 (centro)
-          ctx.beginPath()  
-          ctx.moveTo(centerX - 15, centerY + 15)
-          ctx.lineTo(centerX, centerY - 15)
-          ctx.lineTo(centerX + 15, centerY + 15)
-          ctx.closePath()
-          ctx.fill()
-
-          // Montaña 3 (derecha)
+          // Segunda montaña (centro-izquierda, la más alta)
           ctx.beginPath()
-          ctx.moveTo(centerX + 5, centerY + 15)
-          ctx.lineTo(centerX + 15, centerY - 10)
-          ctx.lineTo(centerX + 25, centerY + 15)
+          ctx.moveTo(centerX - 10 * scale, centerY + 20 * scale)  
+          ctx.lineTo(centerX + 5 * scale, centerY - 20 * scale)
+          ctx.lineTo(centerX + 20 * scale, centerY + 20 * scale)
           ctx.closePath()
           ctx.fill()
 
-          // Texto "BS" debajo de las montañas
-          ctx.fillStyle = '#000000'
-          ctx.font = `bold ${Math.round(logoSize * 0.25)}px Arial`
-          ctx.textAlign = 'center'
-          ctx.fillText('BS', centerX, centerY + 25)
+          // Tercera montaña (derecha)
+          ctx.beginPath()
+          ctx.moveTo(centerX + 10 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX + 25 * scale, centerY - 10 * scale)
+          ctx.lineTo(centerX + 35 * scale, centerY + 20 * scale)
+          ctx.closePath()
+          ctx.fill()
+
+          // Líneas blancas de detalle en las montañas
+          ctx.strokeStyle = '#ffffff'
+          ctx.lineWidth = 2 * scale
+          
+          // Línea en la primera montaña
+          ctx.beginPath()
+          ctx.moveTo(centerX - 18 * scale, centerY - 5 * scale)
+          ctx.lineTo(centerX - 12 * scale, centerY - 5 * scale)
+          ctx.stroke()
+
+          // Líneas en la montaña central (dos líneas)
+          ctx.beginPath()
+          ctx.moveTo(centerX + 2 * scale, centerY - 10 * scale)
+          ctx.lineTo(centerX + 8 * scale, centerY - 10 * scale)
+          ctx.stroke()
+          
+          ctx.beginPath()
+          ctx.moveTo(centerX - 2 * scale, centerY - 2 * scale)
+          ctx.lineTo(centerX + 2 * scale, centerY - 2 * scale)  
+          ctx.stroke()
+
+          // Línea en la tercera montaña
+          ctx.beginPath()
+          ctx.moveTo(centerX + 22 * scale, centerY - 2 * scale)
+          ctx.lineTo(centerX + 28 * scale, centerY - 2 * scale)
+          ctx.stroke()
+
+          // Montañas internas superpuestas (solo contornos blancos)
+          ctx.fillStyle = 'transparent'
+          ctx.strokeStyle = '#ffffff'
+          ctx.lineWidth = 1.5 * scale
+
+          // Montaña interna 1
+          ctx.beginPath()
+          ctx.moveTo(centerX - 5 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX + 5 * scale, centerY + 5 * scale)
+          ctx.lineTo(centerX + 15 * scale, centerY + 20 * scale)
+          ctx.stroke()
+
+          // Montaña interna 2  
+          ctx.beginPath()
+          ctx.moveTo(centerX + 2 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX + 10 * scale, centerY + 8 * scale)
+          ctx.lineTo(centerX + 18 * scale, centerY + 20 * scale)
+          ctx.stroke()
           
           console.log('BlackStone logo drawn successfully at center:', centerX, centerY)
         }
