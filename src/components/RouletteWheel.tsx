@@ -1,10 +1,28 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { Box, Typography, Fade } from '@mui/material'
+import { Box, Typography, Fade, keyframes } from '@mui/material'
 import { Wheel } from 'react-custom-roulette'
 import { useSearchParams } from 'next/navigation'
 import jwt from 'jsonwebtoken'
+
+// Keyframes para animaciones
+const pulseAnimation = keyframes`
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+`
+
+const glowAnimation = keyframes`
+  0% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+  50% { text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.6); }
+  100% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+`
+
+const slideUpAnimation = keyframes`
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+`
 
 interface RouletteData {
   option: string
@@ -164,7 +182,12 @@ export default function RouletteWheel() {
         bgcolor="black"
         color="white"
       >
-        <Typography variant="h6" textAlign="center" px={2}>
+        <Typography 
+          variant="h6" 
+          textAlign="center" 
+          px={2}
+          sx={{ animation: `${glowAnimation} 2s ease-in-out infinite` }}
+        >
           {error}
         </Typography>
       </Box>
@@ -181,7 +204,8 @@ export default function RouletteWheel() {
         alignItems: 'center',
         justifyContent: 'center',
         p: 2,
-        color: 'white'
+        color: 'white',
+        overflow: 'hidden'
       }}
     >
       {showCountdown ? (
@@ -190,36 +214,63 @@ export default function RouletteWheel() {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 2
+            gap: 3,
+            animation: `${slideUpAnimation} 0.5s ease-out`
           }}
         >
-          <Typography variant="h4" gutterBottom>
-            La ruleta comenzará en
+          <Typography 
+            variant="h3" 
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+              background: 'linear-gradient(45deg, #FFF 30%, #AAA 90%)',
+              backgroundClip: 'text',
+              textFillColor: 'transparent',
+              animation: `${glowAnimation} 2s ease-in-out infinite`
+            }}
+          >
+            PREPÁRATE PARA GIRAR
           </Typography>
           <Typography
             variant="h1"
             sx={{
-              fontSize: '8rem',
+              fontSize: { xs: '8rem', sm: '12rem' },
               fontWeight: 'bold',
-              color: countdown > 3 ? 'white' : countdown > 2 ? 'yellow' : countdown > 1 ? 'orange' : 'red'
+              color: countdown > 3 ? '#4CAF50' : countdown > 2 ? '#FFC107' : countdown > 1 ? '#FF9800' : '#F44336',
+              animation: `${pulseAnimation} 1s ease-in-out infinite`,
+              textShadow: '0 0 20px rgba(255,255,255,0.5)',
+              transition: 'color 0.3s ease'
             }}
           >
             {countdown}
           </Typography>
         </Box>
       ) : (
-        <Fade in={true}>
+        <Fade in={true} timeout={800}>
           <Box
             sx={{
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 4
+              gap: 4,
+              animation: `${slideUpAnimation} 0.8s ease-out`
             }}
           >
             {!winningAmount && (
-              <Typography variant="h5" gutterBottom textAlign="center">
-                ¡Girando por {new Intl.NumberFormat('es-PY').format(amount)} Gs.!
+              <Typography 
+                variant="h4" 
+                gutterBottom 
+                textAlign="center"
+                sx={{
+                  fontWeight: 'bold',
+                  background: 'linear-gradient(45deg, #FFF 30%, #AAA 90%)',
+                  backgroundClip: 'text',
+                  textFillColor: 'transparent',
+                  animation: `${glowAnimation} 2s ease-in-out infinite`,
+                  mb: 4
+                }}
+              >
+                ¡GIRANDO POR {new Intl.NumberFormat('es-PY').format(amount)} GS.!
               </Typography>
             )}
             
@@ -228,7 +279,8 @@ export default function RouletteWheel() {
                 width: '100%',
                 maxWidth: 400,
                 aspectRatio: '1',
-                position: 'relative'
+                position: 'relative',
+                filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))'
               }}
             >
               <Wheel
@@ -250,12 +302,46 @@ export default function RouletteWheel() {
             </Box>
 
             {winningAmount && (
-              <Box sx={{ textAlign: 'center', mt: 4 }}>
-                <Typography variant="h4" gutterBottom>
-                  ¡Felicidades!
+              <Box 
+                sx={{ 
+                  textAlign: 'center', 
+                  mt: 4,
+                  animation: `${slideUpAnimation} 0.8s ease-out`
+                }}
+              >
+                <Typography 
+                  variant="h3" 
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                    background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
+                    backgroundClip: 'text',
+                    textFillColor: 'transparent',
+                    animation: `${glowAnimation} 2s ease-in-out infinite`
+                  }}
+                >
+                  ¡FELICIDADES!
                 </Typography>
-                <Typography variant="h5" color="success.main">
-                  Ganaste {new Intl.NumberFormat('es-PY').format(winningAmount)} Gs.
+                <Typography 
+                  variant="h4" 
+                  sx={{
+                    color: '#4CAF50',
+                    fontWeight: 'bold',
+                    textShadow: '0 0 10px rgba(76,175,80,0.5)'
+                  }}
+                >
+                  GANASTE
+                </Typography>
+                <Typography 
+                  variant="h3" 
+                  sx={{
+                    mt: 2,
+                    fontWeight: 'bold',
+                    color: '#81C784',
+                    textShadow: '0 0 15px rgba(129,199,132,0.6)'
+                  }}
+                >
+                  {new Intl.NumberFormat('es-PY').format(winningAmount)} GS.
                 </Typography>
               </Box>
             )}
