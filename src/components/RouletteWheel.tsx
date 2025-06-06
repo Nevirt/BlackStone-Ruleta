@@ -61,11 +61,15 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
   const [countdown, setCountdown] = useState(5)
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
+  const [tokenVerified, setTokenVerified] = useState(false)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
+      console.log('Verificando token:', token)
       const response = await fetch(`/api/token/verify?token=${token}`)
       const data = await response.json()
+      
+      console.log('Respuesta de verificación:', data)
       
       if (!data.valid) {
         setError('Token inválido o expirado')
@@ -79,7 +83,7 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
       
       return true
     } catch (error) {
-      console.error('Error verifying token:', error)
+      console.error('Error verificando token:', error)
       setError('Error al verificar el token')
       return false
     }
@@ -87,7 +91,8 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
 
   const markTokenAsUsed = useCallback(async (token: string) => {
     try {
-      const response = await fetch('/api/token/verify', {
+      console.log('Marcando token como usado:', token)
+      const response = await fetch('/api/token/use', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -95,16 +100,25 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
         body: JSON.stringify({ token }),
       })
       
+      const data = await response.json()
+      console.log('Respuesta al marcar token:', data)
+      
       if (!response.ok) {
-        console.error('Error marking token as used')
+        console.error('Error al marcar token como usado:', data)
+        return false
       }
+      
+      return true
     } catch (error) {
-      console.error('Error marking token as used:', error)
+      console.error('Error al marcar token como usado:', error)
+      return false
     }
   }, [])
 
   useEffect(() => {
-    const token = searchParams.get('tkn')
+    const token = searchParams?.get('tkn')
+    console.log('Token en URL:', token)
+    
     if (!token) {
       setError('No se proporcionó un token')
       return
@@ -118,11 +132,12 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
         const decoded = jwt.decode(token) as TokenData
         if (decoded && decoded.amount) {
           setAmount(decoded.amount)
+          setTokenVerified(true)
         } else {
           setError('Token inválido: no contiene monto')
         }
       } catch (error) {
-        console.error('Error decoding token:', error)
+        console.error('Error decodificando token:', error)
         setError('Error al decodificar el token')
       }
     }
@@ -131,6 +146,8 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
   }, [searchParams, verifyToken])
 
   useEffect(() => {
+    if (!tokenVerified) return
+
     if (showCountdown && countdown > 0) {
       const timer = setTimeout(() => {
         setCountdown(countdown - 1)
@@ -139,14 +156,19 @@ export default function RouletteWheel({ onReset }: RouletteWheelProps) {
     }
 
     if (showCountdown && countdown === 0) {
-      const token = searchParams.get('tkn')
+      const token = searchParams?.get('tkn')
       if (token) {
-        markTokenAsUsed(token)
+        markTokenAsUsed(token).then(success => {
+          if (success) {
+            setShowCountdown(false)
+            spinWheel()
+          } else {
+            setError('Error al activar la ruleta')
+          }
+        })
       }
-      setShowCountdown(false)
-      spinWheel()
     }
-  }, [countdown, showCountdown, searchParams, markTokenAsUsed])
+  }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
   const spinWheel = () => {
     if (isSpinning) return
