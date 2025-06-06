@@ -32,18 +32,28 @@ export default function CustomRoulette({
     if (isSpinning && !isAnimating) {
       setIsAnimating(true)
       
-      // Calcular la rotación para que el segmento objetivo quede arriba
+      console.log('CustomRoulette - Iniciando giro para segmento:', targetSegment)
+      console.log('CustomRoulette - Segmentos disponibles:', segments)
+      
+      // Calcular la rotación para que el segmento objetivo quede bajo el puntero (arriba)
       const segmentAngle = 360 / segments.length
-      const targetAngle = 360 - (targetSegment * segmentAngle) - (segmentAngle / 2)
+      
+      // El puntero está arriba, queremos que el centro del segmento targetSegment quede ahí
+      // Como los segmentos empiezan desde arriba (-90°), necesitamos rotar para alinear
+      const targetAngle = -(targetSegment * segmentAngle)
       
       // Agregar rotaciones extra para el efecto de giro (3-5 vueltas completas)
       const extraRotations = (3 + Math.random() * 2) * 360
       const finalRotation = targetAngle + extraRotations
       
+      console.log('CustomRoulette - Ángulo objetivo:', targetAngle)
+      console.log('CustomRoulette - Rotación final:', finalRotation)
+      
       setRotation(finalRotation)
 
       // Simular el tiempo de la animación
       const timeout = setTimeout(() => {
+        console.log('CustomRoulette - Animación completada')
         setIsAnimating(false)
         onSpinComplete()
       }, 4000) // 4 segundos de animación
@@ -58,8 +68,9 @@ export default function CustomRoulette({
 
   // Crear los segmentos SVG
   const createSegment = (index: number) => {
-    const startAngle = index * segmentAngle
-    const endAngle = (index + 1) * segmentAngle
+    // Empezar desde arriba (-90°) y ir en sentido horario
+    const startAngle = (index * segmentAngle) - 90
+    const endAngle = ((index + 1) * segmentAngle) - 90
     
     const startAngleRad = (startAngle * Math.PI) / 180
     const endAngleRad = (endAngle * Math.PI) / 180

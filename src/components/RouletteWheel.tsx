@@ -222,6 +222,9 @@ export default function RouletteWheel() {
 
   // --------- Callback cuando la ruleta para ---------
   const handleStopSpinning = useCallback(() => {
+    console.log('handleStopSpinning - EJECUTADO')
+    console.log('handleStopSpinning - Estado actual:', { prizeIndex, amount, gameState })
+    
     // Validar índice
     if (prizeIndex < 0 || prizeIndex >= validMultipliers.length) {
       console.error('Índice de premio inválido:', prizeIndex)
@@ -258,7 +261,9 @@ export default function RouletteWheel() {
     setWinningAmount(finalAmount)
     setMustSpin(false)
     setGameState('finished')
-  }, [prizeIndex, amount])
+    
+    console.log('handleStopSpinning - Estado cambiado a finished con premio:', finalAmount)
+  }, [prizeIndex, amount, gameState])
 
   // --------- Renderizado condicional por estado ---------
   if (gameState === 'error' || error) {
