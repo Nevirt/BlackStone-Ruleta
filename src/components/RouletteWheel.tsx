@@ -69,6 +69,7 @@ export default function RouletteWheel() {
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
   const [finalRotation, setFinalRotation] = useState(0)
+  const [prizeNumber, setPrizeNumber] = useState(0)
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
     height: typeof window !== 'undefined' ? window.innerHeight : 0
@@ -192,15 +193,26 @@ export default function RouletteWheel() {
     if (isSpinning) return
 
     setIsSpinning(true)
-    
+
     // Calculamos el segmento ganador de forma aleatoria
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    
+    setPrizeNumber(randomSegment)
+
+    setIsSpinning(true)
+
+    setTimeout(() => {
+      const multiplier = MULTIPLIERS[randomSegment]
+      const finalAmount = amount * multiplier
+      setWinningAmount(finalAmount)
+      setIsSpinning(false)
+    }, 4500)
+
+
     // Calculamos la rotación final para que el segmento quede centrado
     const spins = 5 // Número de vueltas completas
     const segmentAngle = 360 / SEGMENTS
     const halfSegment = segmentAngle / 2 // Para centrar el segmento
-    
+
     // La rotación final será: 
     // - Vueltas completas (5 * 360)
     // - Más la posición del segmento (randomSegment * segmentAngle)
@@ -284,8 +296,8 @@ export default function RouletteWheel() {
             animation: `${slideUpAnimation} 0.5s ease-out`
           }}
         >
-          <Typography 
-            variant="h3" 
+          <Typography
+            variant="h3"
             gutterBottom
             sx={{
               fontWeight: 'bold',
@@ -332,9 +344,9 @@ export default function RouletteWheel() {
             }}
           >
             {!winningAmount && (
-              <Typography 
-                variant="h4" 
-                gutterBottom 
+              <Typography
+                variant="h4"
+                gutterBottom
                 sx={{
                   fontWeight: 'bold',
                   background: 'linear-gradient(45deg, #FFF 30%, #AAA 90%)',
@@ -351,7 +363,7 @@ export default function RouletteWheel() {
                 ¡GIRANDO POR {new Intl.NumberFormat('es-PY').format(amount)} GS.!
               </Typography>
             )}
-            
+
             <Box
               sx={{
                 width: '90%',
@@ -361,15 +373,30 @@ export default function RouletteWheel() {
                 filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))',
                 mx: 'auto',
                 '--final-rotation': `${finalRotation}deg`,
-                animation: isSpinning 
-                  ? `${rotateAnimation} 4s cubic-bezier(0.2, 0, 0.1, 1)` 
+                animation: isSpinning
+                  ? `${rotateAnimation} 4s cubic-bezier(0.2, 0, 0.1, 1)`
                   : 'none',
                 transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`
               }}
             >
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: '-20px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: 0,
+                  height: 0,
+                  borderLeft: '15px solid transparent',
+                  borderRight: '15px solid transparent',
+                  borderBottom: '20px solid white',
+                  zIndex: 10,
+                }}
+              />
+
               <Wheel
-                mustStartSpinning={false}
-                prizeNumber={0}
+                mustStartSpinning={isSpinning}
+                prizeNumber={prizeNumber}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -386,8 +413,8 @@ export default function RouletteWheel() {
             </Box>
 
             {winningAmount && !isSpinning && (
-              <Box 
-                sx={{ 
+              <Box
+                sx={{
                   textAlign: 'center',
                   position: 'absolute',
                   bottom: '10%',
@@ -396,8 +423,8 @@ export default function RouletteWheel() {
                   animation: `${slideUpAnimation} 0.8s ease-out`
                 }}
               >
-                <Typography 
-                  variant="h3" 
+                <Typography
+                  variant="h3"
                   gutterBottom
                   sx={{
                     fontWeight: 'bold',
@@ -409,8 +436,8 @@ export default function RouletteWheel() {
                 >
                   ¡FELICIDADES!
                 </Typography>
-                <Typography 
-                  variant="h4" 
+                <Typography
+                  variant="h4"
                   sx={{
                     color: '#4CAF50',
                     fontWeight: 'bold',
@@ -419,8 +446,8 @@ export default function RouletteWheel() {
                 >
                   GANASTE
                 </Typography>
-                <Typography 
-                  variant="h3" 
+                <Typography
+                  variant="h3"
                   sx={{
                     mt: 2,
                     fontWeight: 'bold',
