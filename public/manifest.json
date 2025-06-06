@@ -9,14 +9,14 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon-192x192.png",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%23000'/><circle cx='96' cy='96' r='70' fill='none' stroke='%23FFD700' stroke-width='6'/><circle cx='96' cy='96' r='8' fill='%23FFD700'/><polygon points='96,20 106,40 86,40' fill='%23FFD700'/><text x='96' y='130' text-anchor='middle' fill='%23FFD700' font-size='16' font-weight='bold'>🎰</text></svg>",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/svg+xml"
     },
     {
-      "src": "/icon-512x512.png",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%23000'/><circle cx='256' cy='256' r='200' fill='none' stroke='%23FFD700' stroke-width='16'/><circle cx='256' cy='256' r='20' fill='%23FFD700'/><polygon points='256,50 276,90 236,90' fill='%23FFD700'/><text x='256' y='350' text-anchor='middle' fill='%23FFD700' font-size='48' font-weight='bold'>🎰</text></svg>",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml"
     }
   ]
 } 

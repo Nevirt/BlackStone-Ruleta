@@ -37,7 +37,7 @@ const moveUpAnimation = keyframes`
 const COLORS = ['#1a1a1a', '#333333']
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
-// Filtramos aquí mismo para tener un array “limpio”:
+// Filtramos aquí mismo para tener un array "limpio":
 const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
 
 // Montamos el array de SEGMENTOS que usa <Wheel />
@@ -130,7 +130,7 @@ export default function RouletteWheel() {
     }
   }, [markTokenAsUsed])
 
-  // --------- useEffect: al montar, verificamos el token y extraemos “amount” ---------
+  // --------- useEffect: al montar, verificamos el token y extraemos "amount" ---------
   useEffect(() => {
     const tkn = searchParams?.get('tkn')
     if (!tkn) {
@@ -142,7 +142,7 @@ export default function RouletteWheel() {
       const ok = await verifyToken(tkn)
       if (!ok) return
 
-      // Si es válido, lo decodificamos para sacar “amount”
+      // Si es válido, lo decodificamos para sacar "amount"
       try {
         const decoded = jwt.decode(tkn) as TokenData
         if (decoded && decoded.amount) {
@@ -178,8 +178,16 @@ export default function RouletteWheel() {
   // --------- Función que dispara el giro de la ruleta ---------
   const spinWheel = () => {
     if (isSpinning) return
-    // Generamos índice aleatorio entre 0 y validMultipliers.length-1
+    
+    // Primero determinamos el multiplicador aleatorio
     const randomIdx = Math.floor(Math.random() * validMultipliers.length)
+    console.log('Segmento seleccionado:', randomIdx)
+    console.log('Porcentaje que debería mostrar:', `${Math.round(validMultipliers[randomIdx] * 100)}%`)
+    console.log('Monto inicial:', amount)
+    console.log('Multiplicador usado:', validMultipliers[randomIdx])
+    console.log('Premio calculado:', Math.round(amount * validMultipliers[randomIdx]))
+    
+    // Establecemos el índice del premio ANTES de empezar a girar
     setPrizeIndex(randomIdx)
     setIsSpinning(true)
     setMustSpin(true)
@@ -301,7 +309,7 @@ export default function RouletteWheel() {
               gap: 4,
             }}
           >
-            {/** Mensaje “girando por X guaraníes” antes de que aparezca el premio */}
+            {/** Mensaje "girando por X guaraníes" antes de que aparezca el premio */}
             {winningAmount === null && (
               <Typography
                 variant="h4"
@@ -391,6 +399,10 @@ export default function RouletteWheel() {
                   onStopSpinning={() => {
                     // Validamos que prizeIndex exista en validMultipliers
                     const multiplier = validMultipliers?.[prizeIndex]
+                    console.log('onStopSpinning - Segmento donde paró:', prizeIndex)
+                    console.log('onStopSpinning - Multiplicador:', multiplier)
+                    console.log('onStopSpinning - Monto base:', amount)
+                    
                     if (
                       multiplier === undefined ||
                       typeof multiplier !== 'number' ||
@@ -404,7 +416,10 @@ export default function RouletteWheel() {
                       )
                       return
                     }
-                    const finalAmount = amount * multiplier
+                    
+                    const finalAmount = Math.round(amount * multiplier)
+                    console.log('onStopSpinning - Premio final:', finalAmount)
+                    
                     setWinningAmount(finalAmount)
                     setMustSpin(false)
                     setIsSpinning(false)
@@ -416,7 +431,7 @@ export default function RouletteWheel() {
               </Box>
             </Box>
 
-            {/** Si ya hay premio y la ruleta paró, mostramos “¡Felicidades! Ganaste X GS.” */}
+            {/** Si ya hay premio y la ruleta paró, mostramos "¡Felicidades! Ganaste X GS." */}
             {winningAmount !== null && !isSpinning && (
               <Box
                 sx={{
