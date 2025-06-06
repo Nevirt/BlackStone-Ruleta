@@ -186,7 +186,7 @@ export default function RouletteWheel() {
         const decoded = jwt.decode(token) as TokenData
         if (decoded && decoded.amount) {
           setAmount(decoded.amount)
-          setTokenVerified(true)
+          //setTokenVerified(true)
         } else {
           setError('Token inválido: no contiene monto')
         }
