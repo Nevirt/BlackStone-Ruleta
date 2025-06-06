@@ -45,6 +45,7 @@ interface TokenData {
 const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
 
 const moveUpAnimation = keyframes`
   0% {
@@ -222,9 +223,6 @@ export default function RouletteWheel() {
     setIsSpinning(true)
     setMustSpin(true)
   }
-
-  // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
-  const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
 
   const data = validMultipliers.map((multiplier, index) => ({
     option: `${(multiplier * 100).toFixed(0)}%`,
