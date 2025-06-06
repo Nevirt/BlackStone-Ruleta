@@ -45,16 +45,24 @@ export default function CustomRoulette({
       // Calcular la rotación para que el segmento objetivo quede bajo el puntero (arriba)
       const segmentAngle = 360 / segments.length
       
-      // El puntero está arriba, queremos que el centro del segmento targetSegment quede ahí
-      // Como los segmentos empiezan desde arriba (-90°), necesitamos rotar para alinear
+      console.log('CustomRoulette - Ángulo por segmento:', segmentAngle)
+      console.log('CustomRoulette - Segmento objetivo:', targetSegment, '=', segments[targetSegment])
+      
+      // Calcular donde está el centro del segmento objetivo
+      // Los segmentos se crean empezando desde arriba (-90°) y van en sentido horario
+      // Para que el segmento targetSegment quede bajo el puntero (arriba):
+      // - Segmento 0 debería estar en 0°
+      // - Segmento 1 debería estar en -36°
+      // - Segmento 2 debería estar en -72°, etc.
       const targetAngle = -(targetSegment * segmentAngle)
       
       // Agregar rotaciones extra para el efecto de giro (3-5 vueltas completas)
       const extraRotations = (3 + Math.random() * 2) * 360
       const finalRotation = targetAngle + extraRotations
       
-      console.log('CustomRoulette - Ángulo objetivo:', targetAngle)
+      console.log('CustomRoulette - Ángulo objetivo calculado:', targetAngle)
       console.log('CustomRoulette - Rotación final:', finalRotation)
+      console.log('CustomRoulette - Posición final esperada: segmento', targetSegment, 'debería quedar arriba')
       
       setRotation(finalRotation)
 
@@ -89,6 +97,17 @@ export default function CustomRoulette({
     // Empezar desde arriba (-90°) y ir en sentido horario
     const startAngle = (index * segmentAngle) - 90
     const endAngle = ((index + 1) * segmentAngle) - 90
+    
+    // Debug: mostrar posición de cada segmento solo para el primer render
+    if (index === 0) {
+      console.log('CustomRoulette - Creando segmentos:')
+      for (let i = 0; i < segments.length; i++) {
+        const segStart = (i * segmentAngle) - 90
+        const segEnd = ((i + 1) * segmentAngle) - 90
+        const segCenter = segStart + (segmentAngle / 2)
+        console.log(`Segmento ${i} (${segments[i]}): ${segStart.toFixed(1)}° a ${segEnd.toFixed(1)}°, centro: ${segCenter.toFixed(1)}°`)
+      }
+    }
     
     const startAngleRad = (startAngle * Math.PI) / 180
     const endAngleRad = (endAngle * Math.PI) / 180
