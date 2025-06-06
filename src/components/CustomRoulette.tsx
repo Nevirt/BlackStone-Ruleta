@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Box, keyframes } from '@mui/material'
 
 const spinAnimation = keyframes`
@@ -27,6 +27,7 @@ export default function CustomRoulette({
 }: CustomRouletteProps) {
   const [rotation, setRotation] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   useEffect(() => {
     if (isSpinning && !isAnimating) {
@@ -34,6 +35,12 @@ export default function CustomRoulette({
       
       console.log('CustomRoulette - Iniciando giro para segmento:', targetSegment)
       console.log('CustomRoulette - Segmentos disponibles:', segments)
+      
+      // Limpiar timeout anterior si existe
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
       
       // Calcular la rotación para que el segmento objetivo quede bajo el puntero (arriba)
       const segmentAngle = 360 / segments.length
@@ -51,20 +58,27 @@ export default function CustomRoulette({
       
       setRotation(finalRotation)
 
-      // Simular el tiempo de la animación
-      const timeout = setTimeout(() => {
+      // Simular el tiempo de la animación usando ref
+      timeoutRef.current = setTimeout(() => {
         console.log('CustomRoulette - Timeout ejecutado, llamando onSpinComplete')
         setIsAnimating(false)
         onSpinComplete()
         console.log('CustomRoulette - onSpinComplete llamado')
+        timeoutRef.current = null
       }, 3000) // 3 segundos de animación
-
-      return () => {
-        console.log('CustomRoulette - Limpiando timeout')
-        clearTimeout(timeout)
-      }
     }
   }, [isSpinning, targetSegment, segments.length, onSpinComplete, isAnimating])
+
+  // Cleanup en unmount
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        console.log('CustomRoulette - Limpiando timeout en unmount')
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
+    }
+  }, [])
 
   const radius = size / 2 - 10
   const center = size / 2
