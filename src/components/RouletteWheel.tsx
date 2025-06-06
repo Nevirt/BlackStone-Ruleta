@@ -351,18 +351,38 @@ export default function RouletteWheel() {
                 alignItems: 'center'
               }}
             >
+              {/* Puntero dorado */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: -10,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: 0,
+                  height: 0,
+                  borderLeft: '15px solid transparent',
+                  borderRight: '15px solid transparent',
+                  borderBottom: '30px solid #FFD700',
+                  filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
+                  zIndex: 2
+                }}
+              />
+
+              {/* Contenedor de la ruleta */}
               <Box
                 sx={{
                   width: '100%',
                   height: '100%',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   position: 'relative',
-                  filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))',
                   '--final-rotation': `${finalRotation}deg`,
                   animation: isSpinning 
                     ? `${rotateAnimation} 4.5s cubic-bezier(0.25, 0.1, 0.25, 1)` 
                     : 'none',
                   transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`,
-                  transformOrigin: 'center center'
+                  transformOrigin: 'center'
                 }}
               >
                 <Wheel
@@ -380,6 +400,11 @@ export default function RouletteWheel() {
                   radiusLineWidth={1}
                   fontSize={20}
                   textDistance={85}
+                  pointerProps={{
+                    style: {
+                      display: 'none'  // Oculta el puntero naranja predeterminado
+                    }
+                  }}
                 />
               </Box>
             </Box>
