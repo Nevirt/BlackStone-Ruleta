@@ -195,7 +195,8 @@ export default function RouletteWheel() {
         setError('Error al decodificar el token')
       }
     }
-
+    
+    console.log({ MULTIPLIERS, validMultipliers, data, prizeIndex });
     initializeGame()
   }, [searchParams, verifyToken])
 
