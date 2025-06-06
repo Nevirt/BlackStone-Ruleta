@@ -236,16 +236,25 @@ export default function RouletteWheel() {
     const finalAngle = (spins * 360) + (randomSegment * segmentAngle)
     setFinalRotation(finalAngle)
 
+    // Importante: Como la ruleta gira en sentido horario y el índice 0 está en la parte superior,
+    // necesitamos ajustar el índice del multiplicador.
+    // Los segmentos van en sentido horario desde la parte superior:
+    // 5%, 10%, 15%, 20%, 25%, 30%, 35%, 40%, 45%, 50%
+    console.log('Segmento seleccionado:', randomSegment)
+    console.log('Porcentaje que debería mostrar:', MULTIPLIERS[randomSegment] * 100 + '%')
+    
     setTimeout(() => {
-      // Como el puntero está en la parte superior, el multiplicador debe corresponder
-      // directamente con el segmento que está en esa posición
       const multiplier = MULTIPLIERS[randomSegment]
       const finalAmount = amount * multiplier
+      console.log('Monto inicial:', amount)
+      console.log('Multiplicador usado:', multiplier)
+      console.log('Premio calculado:', finalAmount)
       setWinningAmount(finalAmount)
       setIsSpinning(false)
     }, 4500)
   }
 
+  // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
   const data = MULTIPLIERS.map((multiplier, index) => ({
     option: `${(multiplier * 100).toFixed(0)}%`,
     style: {
