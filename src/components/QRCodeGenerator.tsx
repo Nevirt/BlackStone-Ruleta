@@ -34,20 +34,13 @@ function QRCodeWithLogo({ value, size, logoSize = 60 }: QRCodeWithLogoProps) {
           errorCorrectionLevel: 'H' // Nivel alto para soportar el logo en el centro
         })
 
-        // Crear imagen del logo
-        const logoImg = new Image()
-        logoImg.crossOrigin = 'anonymous'
-        
-        logoImg.onload = () => {
-          // Calcular posición del logo (centro del QR)
-          const logoX = (size - logoSize) / 2
-          const logoY = (size - logoSize) / 2
-
-          // Crear fondo blanco circular para el logo
+        // Dibujar logo simple en el centro usando canvas
+        const drawLogo = () => {
           const centerX = size / 2
           const centerY = size / 2
-          const radius = logoSize / 2 + 8
+          const radius = logoSize / 2 + 10
 
+          // Crear fondo blanco circular para el logo
           ctx.fillStyle = '#ffffff'
           ctx.beginPath()
           ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
@@ -55,39 +48,47 @@ function QRCodeWithLogo({ value, size, logoSize = 60 }: QRCodeWithLogoProps) {
 
           // Agregar borde al círculo
           ctx.strokeStyle = '#000000'
-          ctx.lineWidth = 2
+          ctx.lineWidth = 3
           ctx.stroke()
 
-          // Dibujar el logo en el centro
-          ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize)
+          // Dibujar montañas de BlackStone simplificadas
+          ctx.fillStyle = '#000000'
+          
+          // Montaña 1 (izquierda)
+          ctx.beginPath()
+          ctx.moveTo(centerX - 25, centerY + 15)
+          ctx.lineTo(centerX - 15, centerY - 10)
+          ctx.lineTo(centerX - 5, centerY + 15)
+          ctx.closePath()
+          ctx.fill()
+
+          // Montaña 2 (centro)
+          ctx.beginPath()  
+          ctx.moveTo(centerX - 15, centerY + 15)
+          ctx.lineTo(centerX, centerY - 15)
+          ctx.lineTo(centerX + 15, centerY + 15)
+          ctx.closePath()
+          ctx.fill()
+
+          // Montaña 3 (derecha)
+          ctx.beginPath()
+          ctx.moveTo(centerX + 5, centerY + 15)
+          ctx.lineTo(centerX + 15, centerY - 10)
+          ctx.lineTo(centerX + 25, centerY + 15)
+          ctx.closePath()
+          ctx.fill()
+
+          // Texto "BS" debajo de las montañas
+          ctx.fillStyle = '#000000'
+          ctx.font = `bold ${Math.round(logoSize * 0.25)}px Arial`
+          ctx.textAlign = 'center'
+          ctx.fillText('BS', centerX, centerY + 25)
+          
+          console.log('BlackStone logo drawn successfully at center:', centerX, centerY)
         }
 
-        // Usar el logo como data URL inline SVG (el que subiste)
-        logoImg.src = `data:image/svg+xml;base64,${btoa(
-          `<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
-            <g fill="#000000">
-              <!-- Primera montaña (izquierda) -->
-              <polygon points="0,120 50,20 100,120" />
-              <!-- Línea blanca en la primera montaña -->
-              <polygon points="45,35 55,35 50,25" fill="#ffffff"/>
-              
-              <!-- Segunda montaña (centro-izquierda) -->
-              <polygon points="60,120 110,15 160,120" />
-              <!-- Líneas blancas en la segunda montaña -->
-              <polygon points="100,25 120,25 110,10" fill="#ffffff"/>
-              <polygon points="95,40 105,40 100,30" fill="#ffffff"/>
-              
-              <!-- Tercera montaña (derecha) -->
-              <polygon points="120,120 170,25 200,120" />
-              <!-- Línea blanca en la tercera montaña -->
-              <polygon points="165,40 175,40 170,30" fill="#ffffff"/>
-              
-              <!-- Montañas internas (contornos blancos) -->
-              <polygon points="80,120 110,60 130,120" fill="none" stroke="#ffffff" stroke-width="2"/>
-              <polygon points="100,120 120,80 140,120" fill="none" stroke="#ffffff" stroke-width="2"/>
-            </g>
-          </svg>`
-        )}`
+        // Dibujar el logo inmediatamente
+        drawLogo()
 
       } catch (error) {
         console.error('Error generating QR code:', error)

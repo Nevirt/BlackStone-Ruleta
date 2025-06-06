@@ -1,0 +1,23 @@
+<svg viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+  <g fill="#000000">
+    <!-- Primera montaña (izquierda) -->
+    <polygon points="0,120 50,20 100,120" />
+    <!-- Línea blanca en la primera montaña -->
+    <polygon points="45,35 55,35 50,25" fill="#ffffff"/>
+    
+    <!-- Segunda montaña (centro-izquierda) -->
+    <polygon points="60,120 110,15 160,120" />
+    <!-- Líneas blancas en la segunda montaña -->
+    <polygon points="100,25 120,25 110,10" fill="#ffffff"/>
+    <polygon points="95,40 105,40 100,30" fill="#ffffff"/>
+    
+    <!-- Tercera montaña (derecha) -->
+    <polygon points="120,120 170,25 200,120" />
+    <!-- Línea blanca en la tercera montaña -->
+    <polygon points="165,40 175,40 170,30" fill="#ffffff"/>
+    
+    <!-- Montañas internas (contornos blancos) -->
+    <polygon points="80,120 110,60 130,120" fill="none" stroke="#ffffff" stroke-width="2"/>
+    <polygon points="100,120 120,80 140,120" fill="none" stroke="#ffffff" stroke-width="2"/>
+  </g>
+</svg> 
