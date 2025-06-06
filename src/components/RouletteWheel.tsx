@@ -49,6 +49,7 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
+  const [prizeNumber, setPrizeNumber] = useState<number | null>(null)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -152,15 +153,17 @@ export default function RouletteWheel() {
   const spinWheel = () => {
     if (isSpinning) return
 
-    setIsSpinning(true)
-    const spins = 5
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    const targetRotation = spins * 360 + (360 - (randomSegment * (360 / SEGMENTS)))
+    setPrizeNumber(randomSegment)
+    setIsSpinning(true)
+
+    // Calculamos el resultado pero no lo mostramos hasta que termine el giro
+    const multiplier = MULTIPLIERS[randomSegment]
+    const finalAmount = amount * multiplier
 
     setTimeout(() => {
       setIsSpinning(false)
-      const multiplier = MULTIPLIERS[randomSegment]
-      setWinningAmount(amount * multiplier)
+      setWinningAmount(finalAmount)
     }, 3000)
   }
 
@@ -299,7 +302,7 @@ export default function RouletteWheel() {
             >
               <Wheel
                 mustStartSpinning={isSpinning}
-                prizeNumber={0}
+                prizeNumber={prizeNumber ?? 0}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -312,6 +315,7 @@ export default function RouletteWheel() {
                 radiusLineWidth={1}
                 fontSize={20}
                 textDistance={85}
+                spinDuration={3}
               />
             </Box>
 
