@@ -52,7 +52,7 @@ export default function QRCodeGenerator() {
   const checkTokenStatus = async (token: string) => {
     const intervalId = setInterval(async () => {
       try {
-        const response = await fetch(`/api/token/check-latest?token=${token}`)
+        const response = await fetch(`/api/token/verify?token=${token}`)
         const data = await response.json()
         
         if (data.used) {
