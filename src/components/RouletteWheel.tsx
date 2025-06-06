@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { Box, Typography, Fade, keyframes } from '@mui/material'
-import { Wheel } from 'react-custom-roulette'
 import { useSearchParams } from 'next/navigation'
 import jwt from 'jsonwebtoken'
 import dynamic from 'next/dynamic'
+import CustomRoulette from './CustomRoulette'
 
 // Para que no rompa en SSR:
 const Confetti = dynamic(() => import('react-confetti'), { ssr: false })
@@ -431,56 +431,17 @@ export default function RouletteWheel() {
                 transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
-              {/* Puntero dorado */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: 10,
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  width: 0,
-                  height: 0,
-                  borderLeft: '15px solid transparent',
-                  borderRight: '15px solid transparent',
-                  borderTop: '30px solid #FFD700',
-                  filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
-                  zIndex: 2,
-                }}
-              />
-
-              {/* Ruleta */}
-              <Box
-                sx={{
-                  width: 300,
-                  height: 300,
-                  position: 'relative',
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              >
-                {wheelData.length > 0 && prizeIndex >= 0 && prizeIndex < wheelData.length && (
-                  <Wheel
-                    mustStartSpinning={mustSpin}
-                    prizeNumber={prizeIndex}
-                    data={wheelData}
-                    backgroundColors={COLORS}
-                    textColors={['white']}
-                    outerBorderColor="#ccc"
-                    outerBorderWidth={2}
-                    innerBorderColor="#666"
-                    innerBorderWidth={1}
-                    innerRadius={0}
-                    radiusLineColor="#666"
-                    radiusLineWidth={1}
-                    fontSize={20}
-                    onStopSpinning={handleStopSpinning}
-                    pointerProps={{
-                      style: { display: 'none' },
-                    }}
-                  />
-                )}
-              </Box>
+              {/* Ruleta personalizada con puntero incluido */}
+              {wheelData.length > 0 && prizeIndex >= 0 && prizeIndex < wheelData.length && (
+                <CustomRoulette
+                  segments={wheelData.map(item => item.option)}
+                  colors={COLORS}
+                  isSpinning={mustSpin}
+                  targetSegment={prizeIndex}
+                  onSpinComplete={handleStopSpinning}
+                  size={300}
+                />
+              )}
             </Box>
 
             {/* Mensaje de premio */}

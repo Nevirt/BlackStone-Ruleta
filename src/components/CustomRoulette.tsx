@@ -1,0 +1,174 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Box, keyframes } from '@mui/material'
+
+const spinAnimation = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(var(--final-rotation)); }
+`
+
+interface CustomRouletteProps {
+  segments: string[]
+  colors: string[]
+  isSpinning: boolean
+  targetSegment: number
+  onSpinComplete: () => void
+  size?: number
+}
+
+export default function CustomRoulette({
+  segments,
+  colors,
+  isSpinning,
+  targetSegment,
+  onSpinComplete,
+  size = 300
+}: CustomRouletteProps) {
+  const [rotation, setRotation] = useState(0)
+  const [isAnimating, setIsAnimating] = useState(false)
+
+  useEffect(() => {
+    if (isSpinning && !isAnimating) {
+      setIsAnimating(true)
+      
+      // Calcular la rotación para que el segmento objetivo quede arriba
+      const segmentAngle = 360 / segments.length
+      const targetAngle = 360 - (targetSegment * segmentAngle) - (segmentAngle / 2)
+      
+      // Agregar rotaciones extra para el efecto de giro (3-5 vueltas completas)
+      const extraRotations = (3 + Math.random() * 2) * 360
+      const finalRotation = targetAngle + extraRotations
+      
+      setRotation(finalRotation)
+
+      // Simular el tiempo de la animación
+      const timeout = setTimeout(() => {
+        setIsAnimating(false)
+        onSpinComplete()
+      }, 4000) // 4 segundos de animación
+
+      return () => clearTimeout(timeout)
+    }
+  }, [isSpinning, targetSegment, segments.length, onSpinComplete, isAnimating])
+
+  const radius = size / 2 - 10
+  const center = size / 2
+  const segmentAngle = 360 / segments.length
+
+  // Crear los segmentos SVG
+  const createSegment = (index: number) => {
+    const startAngle = index * segmentAngle
+    const endAngle = (index + 1) * segmentAngle
+    
+    const startAngleRad = (startAngle * Math.PI) / 180
+    const endAngleRad = (endAngle * Math.PI) / 180
+    
+    const x1 = center + radius * Math.cos(startAngleRad)
+    const y1 = center + radius * Math.sin(startAngleRad)
+    const x2 = center + radius * Math.cos(endAngleRad)
+    const y2 = center + radius * Math.sin(endAngleRad)
+    
+    const largeArcFlag = segmentAngle > 180 ? 1 : 0
+    
+    const pathData = [
+      `M ${center} ${center}`,
+      `L ${x1} ${y1}`,
+      `A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2}`,
+      'Z'
+    ].join(' ')
+
+    // Posición del texto
+    const textAngle = startAngle + segmentAngle / 2
+    const textAngleRad = (textAngle * Math.PI) / 180
+    const textRadius = radius * 0.7
+    const textX = center + textRadius * Math.cos(textAngleRad)
+    const textY = center + textRadius * Math.sin(textAngleRad)
+
+    return (
+      <g key={index}>
+        <path
+          d={pathData}
+          fill={colors[index % colors.length]}
+          stroke="#333"
+          strokeWidth="2"
+        />
+        <text
+          x={textX}
+          y={textY}
+          fill="white"
+          fontSize="18"
+          fontWeight="bold"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          transform={`rotate(${textAngle} ${textX} ${textY})`}
+        >
+          {segments[index]}
+        </text>
+      </g>
+    )
+  }
+
+  return (
+    <Box
+      sx={{
+        position: 'relative',
+        width: size,
+        height: size,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      {/* Puntero dorado fijo arriba */}
+      <Box
+        sx={{
+          position: 'absolute',
+          top: 5,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: 0,
+          height: 0,
+          borderLeft: '15px solid transparent',
+          borderRight: '15px solid transparent',
+          borderTop: '30px solid #FFD700',
+          filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
+          zIndex: 10,
+        }}
+      />
+
+      {/* SVG de la ruleta */}
+      <svg
+        width={size}
+        height={size}
+        style={{
+          transform: `rotate(${rotation}deg)`,
+          transition: isAnimating ? 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)' : 'none',
+        }}
+      >
+        {/* Borde exterior */}
+        <circle
+          cx={center}
+          cy={center}
+          r={radius + 5}
+          fill="none"
+          stroke="#FFD700"
+          strokeWidth="4"
+        />
+        
+        {/* Segmentos */}
+        {segments.map((_, index) => createSegment(index))}
+        
+        {/* Centro de la ruleta */}
+        <circle
+          cx={center}
+          cy={center}
+          r="15"
+          fill="#FFD700"
+          stroke="#333"
+          strokeWidth="2"
+        />
+      </svg>
+    </Box>
+  )
+} 
