@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Box, Container, Typography, CircularProgress } from '@mui/material'
 import dynamic from 'next/dynamic'
-import jwt from 'jsonwebtoken'
 
 // Importación dinámica de la ruleta
 const RouletteWheel = dynamic(() => import('@/components/RouletteWheel'), {
@@ -30,16 +29,18 @@ export default function RuletaPage() {
 
   useEffect(() => {
     const token = searchParams?.get('tkn')
-    
+
     if (!token) {
       setError('No se proporcionó un token')
       return
     }
 
     try {
-      const decoded = jwt.decode(token) as { amount: number }
-      if (decoded && decoded.amount) {
-        setAmount(decoded.amount)
+      const base64Payload = token.split('.')[1]
+      const payload = JSON.parse(atob(base64Payload))
+
+      if (payload && payload.amount) {
+        setAmount(payload.amount)
       } else {
         setError('Token inválido')
       }
@@ -64,7 +65,7 @@ export default function RuletaPage() {
     )
   }
 
-  if (!amount) {
+  if (amount === null) {
     return (
       <Box
         display="flex"
@@ -84,4 +85,4 @@ export default function RuletaPage() {
       <RouletteWheel amount={amount} />
     </Container>
   )
-} 
+}
