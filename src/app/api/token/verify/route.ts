@@ -16,13 +16,13 @@ export async function GET(request: Request) {
     }
 
     try {
-      jwt.verify(token, JWT_SECRET)
-
+      const decoded = jwt.verify(token, JWT_SECRET) as { amount: number }
       const used = await isTokenUsed(token)
 
       return NextResponse.json({
         valid: true,
-        used
+        used,
+        amount: decoded.amount
       })
     } catch (err) {
       console.error('Error al verificar token:', err)

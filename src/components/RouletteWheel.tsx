@@ -4,7 +4,6 @@ import { useState, useEffect, useCallback } from 'react'
 import { Box, Typography, Fade, keyframes } from '@mui/material'
 import { Wheel } from 'react-custom-roulette'
 import { useSearchParams } from 'next/navigation'
-import jwt from 'jsonwebtoken'
 import confetti from 'canvas-confetti'
 
 // Keyframes para animaciones
@@ -57,17 +56,25 @@ export default function RouletteWheel() {
     try {
       const response = await fetch(`/api/token/verify?token=${token}`)
       const data = await response.json()
-
+      
       if (!data.valid) {
         setError('Token inválido o expirado')
         return false
       }
-
+      
       if (data.used) {
         setError('Este código QR ya ha sido usado')
         return false
       }
 
+      // Si el token es válido, obtenemos el monto del payload
+      if (data.amount) {
+        setAmount(data.amount)
+      } else {
+        setError('Token inválido: no contiene monto')
+        return false
+      }
+      
       return true
     } catch (error) {
       console.error('Error verificando token:', error)
@@ -100,7 +107,7 @@ export default function RouletteWheel() {
 
   useEffect(() => {
     const token = searchParams?.get('tkn')
-
+    
     if (!token) {
       setError('No se proporcionó un token')
       return
@@ -108,19 +115,8 @@ export default function RouletteWheel() {
 
     const initializeGame = async () => {
       const isValid = await verifyToken(token)
-      if (!isValid) return
-
-      try {
-        const decoded = jwt.decode(token) as TokenData
-        if (decoded && decoded.amount) {
-          setAmount(decoded.amount)
-          setTokenVerified(true)
-        } else {
-          setError('Token inválido: no contiene monto')
-        }
-      } catch (error) {
-        console.error('Error decodificando token:', error)
-        setError('Error al decodificar el token')
+      if (isValid) {
+        setTokenVerified(true)
       }
     }
 
