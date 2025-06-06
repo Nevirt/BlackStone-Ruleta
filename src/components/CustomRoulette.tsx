@@ -38,7 +38,7 @@ export default function CustomRoulette({
       const segmentAngle = 360 / segments.length
       const segmentStart = (targetSegment * segmentAngle) - 90
       const segmentCenter = segmentStart + (segmentAngle / 2)
-      const targetAngle = -segmentCenter
+      const targetAngle = segmentCenter // Cambiado: removí el signo negativo
       
       // Debug temporal
       console.log(`Segmento objetivo: ${targetSegment} (${segments[targetSegment]})`)
