@@ -49,6 +49,7 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
+  const [prizeNumber, setPrizeNumber] = useState(0)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -149,19 +150,19 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
+  const handleStopSpinning = () => {
+    const multiplier = MULTIPLIERS[prizeNumber]
+    const won = amount * multiplier
+    setWinningAmount(won)
+    setIsSpinning(false)
+  }
+
   const spinWheel = () => {
     if (isSpinning) return
 
     setIsSpinning(true)
-    const spins = 10 // Aumentamos el número de vueltas
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    const targetRotation = spins * 360 + (360 - (randomSegment * (360 / SEGMENTS)))
-
-    setTimeout(() => {
-      setIsSpinning(false)
-      const multiplier = MULTIPLIERS[randomSegment]
-      setWinningAmount(amount * multiplier)
-    }, 8000) // Aumentamos el tiempo para que coincida con más vueltas
+    setPrizeNumber(randomSegment)
   }
 
   const data = MULTIPLIERS.map((multiplier, index) => ({
@@ -299,7 +300,7 @@ export default function RouletteWheel() {
             >
               <Wheel
                 mustStartSpinning={isSpinning}
-                prizeNumber={0}
+                prizeNumber={prizeNumber}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -312,10 +313,12 @@ export default function RouletteWheel() {
                 radiusLineWidth={1}
                 fontSize={20}
                 textDistance={85}
+                spinDuration={3}
+                onStopSpinning={handleStopSpinning}
               />
             </Box>
 
-            {winningAmount && (
+            {winningAmount && !isSpinning && (
               <Box 
                 sx={{ 
                   textAlign: 'center',
