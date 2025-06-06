@@ -226,10 +226,11 @@ export default function RouletteWheel() {
               background: 'linear-gradient(45deg, #FFF 30%, #AAA 90%)',
               backgroundClip: 'text',
               textFillColor: 'transparent',
+              textAlign: 'center',
               animation: `${glowAnimation} 2s ease-in-out infinite`
             }}
           >
-            PREPÁRATE PARA GIRAR
+            ¿LISTO?
           </Typography>
           <Typography
             variant="h1"
