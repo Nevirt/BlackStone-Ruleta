@@ -216,12 +216,12 @@ export default function RouletteWheel() {
 
   const spinWheel = () => {
     if (isSpinning) return
-  
+
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
     setPrizeIndex(randomSegment)
     setIsSpinning(true)
     setMustSpin(true)
-  }  
+  }
 
   // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
   const data = MULTIPLIERS.map((multiplier, index) => ({
@@ -392,13 +392,12 @@ export default function RouletteWheel() {
               {/* Contenedor de la ruleta */}
               <Box
                 sx={{
-                  width: '100%',
-                  height: '100%',
+                  width: 300,
+                  height: 300,
+                  position: 'relative',
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
-                  position: 'relative',
-                  transformOrigin: 'center'
                 }}
               >
                 <Wheel
@@ -410,12 +409,12 @@ export default function RouletteWheel() {
                       console.error('Valores inválidos al calcular premio:', amount, multiplier)
                       return
                     }
-                  
+
                     const finalAmount = amount * multiplier
                     setWinningAmount(finalAmount)
                     setMustSpin(false)
                     setIsSpinning(false)
-                  }}                  
+                  }}
                   data={data}
                   backgroundColors={COLORS}
                   textColors={['white']}
@@ -427,7 +426,6 @@ export default function RouletteWheel() {
                   radiusLineColor="#666"
                   radiusLineWidth={1}
                   fontSize={20}
-                  textDistance={85}
                   pointerProps={{
                     style: {
                       display: 'none'
