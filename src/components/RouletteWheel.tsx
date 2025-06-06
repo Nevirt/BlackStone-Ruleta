@@ -464,82 +464,35 @@ export default function RouletteWheel() {
                 }}
               >
                 <Typography 
-                  variant="h2" 
+                  variant="h3" 
                   gutterBottom
                   sx={{
-                    fontWeight: 900,
-                    background: 'linear-gradient(90deg, #FFD700, #FFA500, #FF4500, #FFD700)',
-                    backgroundSize: '300% 100%',
+                    fontWeight: 'bold',
+                    background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
                     backgroundClip: 'text',
                     textFillColor: 'transparent',
-                    animation: `${shineAnimation} 3s linear infinite`,
-                    letterSpacing: '2px',
-                    mb: 2,
-                    transform: 'scale(1.1)',
-                    display: 'inline-block',
-                    animationName: `${bounceAnimation}`,
-                    animationDuration: '2s',
-                    animationIterationCount: 'infinite'
+                    animation: `${glowAnimation} 2s ease-in-out infinite`
                   }}
                 >
                   ¡FELICIDADES!
                 </Typography>
-
-                <Box sx={{ position: 'relative', mb: 3 }}>
-                  <Typography 
-                    variant="h3" 
-                    sx={{
-                      fontWeight: 'bold',
-                      color: '#FFD700',
-                      textTransform: 'uppercase',
-                      letterSpacing: '4px',
-                      animation: `${pulseGlow} 2s ease-in-out infinite`,
-                      textAlign: 'center',
-                      position: 'relative',
-                      zIndex: 1,
-                      '&::before': {
-                        content: '""',
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        transform: 'translate(-50%, -50%)',
-                        width: '120%',
-                        height: '120%',
-                        background: 'radial-gradient(circle, rgba(255,215,0,0.2) 0%, transparent 70%)',
-                        zIndex: -1,
-                        animation: `${pulseGlow} 2s ease-in-out infinite`,
-                        filter: 'blur(8px)'
-                      }
-                    }}
-                  >
-                    ¡GANASTE!
-                  </Typography>
-                </Box>
-
                 <Typography 
-                  variant="h2" 
+                  variant="h4" 
                   sx={{
-                    fontWeight: 900,
-                    background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
-                    backgroundClip: 'text',
-                    textFillColor: 'transparent',
-                    position: 'relative',
-                    display: 'inline-block',
-                    p: 2,
-                    borderRadius: '15px',
-                    '&::before': {
-                      content: '""',
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      bottom: 0,
-                      background: 'linear-gradient(45deg, rgba(76,175,80,0.2), rgba(129,199,132,0.2))',
-                      borderRadius: '15px',
-                      filter: 'blur(10px)',
-                      animation: `${pulseGlow} 2s ease-in-out infinite`,
-                      zIndex: -1
-                    }
+                    color: '#4CAF50',
+                    fontWeight: 'bold',
+                    textShadow: '0 0 10px rgba(76,175,80,0.5)'
+                  }}
+                >
+                  GANASTE
+                </Typography>
+                <Typography 
+                  variant="h3" 
+                  sx={{
+                    mt: 2,
+                    fontWeight: 'bold',
+                    color: '#81C784',
+                    textShadow: '0 0 15px rgba(129,199,132,0.6)'
                   }}
                 >
                   {new Intl.NumberFormat('es-PY').format(winningAmount)} GS.
