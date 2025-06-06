@@ -65,6 +65,36 @@ const moveUpAnimation = keyframes`
   }
 `
 
+const shineAnimation = keyframes`
+  0% {
+    background-position: -100% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+`
+
+const pulseGlow = keyframes`
+  0%, 100% {
+    text-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+  50% {
+    text-shadow: 0 0 30px rgba(255,215,0,0.8), 0 0 60px rgba(255,215,0,0.4);
+  }
+`
+
+const bounceAnimation = keyframes`
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+`
+
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
   const [isSpinning, setIsSpinning] = useState(false)
@@ -368,14 +398,14 @@ export default function RouletteWheel() {
               <Box
                 sx={{
                   position: 'absolute',
-                  top: -10,
+                  bottom: -10,
                   left: '50%',
                   transform: 'translateX(-50%)',
                   width: 0,
                   height: 0,
                   borderLeft: '15px solid transparent',
                   borderRight: '15px solid transparent',
-                  borderBottom: '30px solid #FFD700',
+                  borderTop: '30px solid #FFD700',
                   filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
                   zIndex: 2
                 }}
@@ -423,8 +453,8 @@ export default function RouletteWheel() {
             </Box>
 
             {winningAmount && !isSpinning && (
-              <Box
-                sx={{
+              <Box 
+                sx={{ 
                   textAlign: 'center',
                   position: 'absolute',
                   bottom: '15%',
@@ -433,36 +463,83 @@ export default function RouletteWheel() {
                   animation: `${slideUpAnimation} 0.8s ease-out`
                 }}
               >
-                <Typography
-                  variant="h3"
+                <Typography 
+                  variant="h2" 
                   gutterBottom
                   sx={{
-                    fontWeight: 'bold',
-                    background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
+                    fontWeight: 900,
+                    background: 'linear-gradient(90deg, #FFD700, #FFA500, #FF4500, #FFD700)',
+                    backgroundSize: '300% 100%',
                     backgroundClip: 'text',
                     textFillColor: 'transparent',
-                    animation: `${glowAnimation} 2s ease-in-out infinite`
+                    animation: `${shineAnimation} 3s linear infinite`,
+                    letterSpacing: '2px',
+                    mb: 2,
+                    transform: 'scale(1.1)',
+                    display: 'inline-block',
+                    animationName: `${bounceAnimation}`,
+                    animationDuration: '2s',
+                    animationIterationCount: 'infinite'
                   }}
                 >
                   ¡FELICIDADES!
                 </Typography>
-                <Typography
-                  variant="h4"
+
+                <Box sx={{ position: 'relative', mb: 3 }}>
+                  <Typography 
+                    variant="h3" 
+                    sx={{
+                      fontWeight: 'bold',
+                      color: '#FFD700',
+                      textTransform: 'uppercase',
+                      letterSpacing: '4px',
+                      animation: `${pulseGlow} 2s ease-in-out infinite`,
+                      textAlign: 'center',
+                      position: 'relative',
+                      zIndex: 1,
+                      '&::before': {
+                        content: '""',
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        width: '120%',
+                        height: '120%',
+                        background: 'radial-gradient(circle, rgba(255,215,0,0.2) 0%, transparent 70%)',
+                        zIndex: -1,
+                        animation: `${pulseGlow} 2s ease-in-out infinite`,
+                        filter: 'blur(8px)'
+                      }
+                    }}
+                  >
+                    ¡GANASTE!
+                  </Typography>
+                </Box>
+
+                <Typography 
+                  variant="h2" 
                   sx={{
-                    color: '#4CAF50',
-                    fontWeight: 'bold',
-                    textShadow: '0 0 10px rgba(76,175,80,0.5)'
-                  }}
-                >
-                  GANASTE
-                </Typography>
-                <Typography
-                  variant="h3"
-                  sx={{
-                    mt: 2,
-                    fontWeight: 'bold',
-                    color: '#81C784',
-                    textShadow: '0 0 15px rgba(129,199,132,0.6)'
+                    fontWeight: 900,
+                    background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
+                    backgroundClip: 'text',
+                    textFillColor: 'transparent',
+                    position: 'relative',
+                    display: 'inline-block',
+                    p: 2,
+                    borderRadius: '15px',
+                    '&::before': {
+                      content: '""',
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      background: 'linear-gradient(45deg, rgba(76,175,80,0.2), rgba(129,199,132,0.2))',
+                      borderRadius: '15px',
+                      filter: 'blur(10px)',
+                      animation: `${pulseGlow} 2s ease-in-out infinite`,
+                      zIndex: -1
+                    }
                   }}
                 >
                   {new Intl.NumberFormat('es-PY').format(winningAmount)} GS.
