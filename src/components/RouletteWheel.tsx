@@ -150,45 +150,49 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
-  const launchConfetti = async () => {
-    const confetti = (await import('canvas-confetti')).default
+  const launchConfetti = () => {
+    if (typeof window === 'undefined') return; // Evita errores en el SSR
 
-    const duration = 3000
-    const animationEnd = Date.now() + duration
-    const defaults = {
-      startVelocity: 30,
-      spread: 360,
-      ticks: 60,
-      zIndex: 0,
-      colors: ['#ffffff', '#d1d1d1', '#a9a9a9']
-    }
+    import('canvas-confetti').then((module) => {
+      const confetti = module.default;
 
-    const randomInRange = (min: number, max: number) => {
-      return Math.random() * (max - min) + min
-    }
+      const duration = 3000;
+      const animationEnd = Date.now() + duration;
+      const defaults = {
+        startVelocity: 30,
+        spread: 360,
+        ticks: 60,
+        zIndex: 0,
+        colors: ['#ffffff', '#d1d1d1', '#a9a9a9'],
+      };
 
-    const interval: any = setInterval(() => {
-      const timeLeft = animationEnd - Date.now()
+      const randomInRange = (min: number, max: number) => {
+        return Math.random() * (max - min) + min;
+      };
 
-      if (timeLeft <= 0) {
-        return clearInterval(interval)
-      }
+      const interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
 
-      const particleCount = 50 * (timeLeft / duration)
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
 
-      confetti({
-        ...defaults,
-        particleCount: Math.floor(particleCount),
-        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
-      })
+        const particleCount = 50 * (timeLeft / duration);
 
-      confetti({
-        ...defaults,
-        particleCount: Math.floor(particleCount),
-        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
-      })
-    }, 250)
-  }
+        confetti({
+          ...defaults,
+          particleCount: Math.floor(particleCount),
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+        });
+
+        confetti({
+          ...defaults,
+          particleCount: Math.floor(particleCount),
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+        });
+      }, 250);
+    });
+  };
 
   const handleStopSpinning = () => {
     const multiplier = MULTIPLIERS[prizeNumber]
