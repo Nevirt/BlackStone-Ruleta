@@ -1,11 +1,9 @@
-'use client'
+'use client';
+export const dynamic = 'force-dynamic';
 
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Box, Typography, CircularProgress, Button } from '@mui/material'
-
-// This configures the page as dynamic
-export const dynamic = 'force-dynamic'
 
 export default function ActivarPage() {
   const searchParams = useSearchParams()

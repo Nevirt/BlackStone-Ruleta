@@ -11,4 +11,4 @@ export default function ActivarLayout({
   children: React.ReactNode
 }) {
   return children
-} 
+}
