@@ -48,13 +48,17 @@ export default function CustomRoulette({
       console.log('CustomRoulette - Ángulo por segmento:', segmentAngle)
       console.log('CustomRoulette - Segmento objetivo:', targetSegment, '=', segments[targetSegment])
       
-      // Calcular donde está el centro del segmento objetivo
-      // Los segmentos se crean empezando desde arriba (-90°) y van en sentido horario
-      // Para que el segmento targetSegment quede bajo el puntero (arriba):
-      // - Segmento 0 debería estar en 0°
-      // - Segmento 1 debería estar en -36°
-      // - Segmento 2 debería estar en -72°, etc.
-      const targetAngle = -(targetSegment * segmentAngle)
+      // Calcular el centro del segmento objetivo
+      // Los segmentos empiezan desde -90° y van en sentido horario
+      const segmentStart = (targetSegment * segmentAngle) - 90
+      const segmentCenter = segmentStart + (segmentAngle / 2)
+      
+      // Para que el centro del segmento quede en 0° (donde está el puntero)
+      // necesitamos rotar en sentido contrario al centro actual
+      const targetAngle = -segmentCenter
+      
+      console.log('CustomRoulette - Centro del segmento objetivo:', segmentCenter + '°')
+      console.log('CustomRoulette - Rotación necesaria para centrar:', targetAngle + '°')
       
       // Agregar rotaciones extra para el efecto de giro (3-5 vueltas completas)
       const extraRotations = (3 + Math.random() * 2) * 360
