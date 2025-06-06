@@ -40,6 +40,16 @@ const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
+// Definimos la animación de rotación
+const rotateAnimation = keyframes`
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(var(--final-rotation));
+  }
+`
+
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
   const [isSpinning, setIsSpinning] = useState(false)
@@ -49,7 +59,7 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
-  const [prizeNumber, setPrizeNumber] = useState<number | null>(null)
+  const [finalRotation, setFinalRotation] = useState(0)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -153,11 +163,14 @@ export default function RouletteWheel() {
   const spinWheel = () => {
     if (isSpinning) return
 
-    const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    setPrizeNumber(randomSegment)
     setIsSpinning(true)
+    const randomSegment = Math.floor(Math.random() * SEGMENTS)
+    const spins = 5 // Número de vueltas completas
+    const segmentAngle = 360 / SEGMENTS
+    const finalAngle = (spins * 360) + (randomSegment * segmentAngle)
+    setFinalRotation(finalAngle)
 
-    // Calculamos el resultado pero no lo mostramos hasta que termine el giro
+    // Calculamos el resultado pero esperamos a que termine la animación
     const multiplier = MULTIPLIERS[randomSegment]
     const finalAmount = amount * multiplier
 
@@ -297,12 +310,15 @@ export default function RouletteWheel() {
                 aspectRatio: '1',
                 position: 'relative',
                 filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))',
-                mx: 'auto'
+                mx: 'auto',
+                '--final-rotation': `${finalRotation}deg`,
+                animation: isSpinning ? `${rotateAnimation} 3s cubic-bezier(0.4, 0, 0.2, 1)` : 'none',
+                transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`
               }}
             >
               <Wheel
-                mustStartSpinning={isSpinning}
-                prizeNumber={prizeNumber ?? 0}
+                mustStartSpinning={false}
+                prizeNumber={0}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -315,7 +331,6 @@ export default function RouletteWheel() {
                 radiusLineWidth={1}
                 fontSize={20}
                 textDistance={85}
-                spinDuration={3}
               />
             </Box>
 
