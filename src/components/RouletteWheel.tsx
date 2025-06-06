@@ -37,17 +37,26 @@ const moveUpAnimation = keyframes`
 const COLORS = ['#1a1a1a', '#333333']
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
-// Filtramos aquí mismo para tener un array "limpio":
-const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
+// Filtramos y validamos los multiplicadores
+const validMultipliers = MULTIPLIERS.filter((m) => 
+  typeof m === 'number' && 
+  !isNaN(m) && 
+  isFinite(m) && 
+  m > 0
+)
 
-// Montamos el array de SEGMENTOS que usa <Wheel />
-const data = validMultipliers.map((multiplier, index) => ({
-  option: `${Math.round(multiplier * 100)}%`,
-  style: {
-    backgroundColor: COLORS[index % COLORS.length],
-    textColor: 'white',
-  }
-}))
+// Crear datos de la ruleta con validación
+const createWheelData = () => {
+  return validMultipliers.map((multiplier, index) => ({
+    option: `${Math.round(multiplier * 100)}%`,
+    style: {
+      backgroundColor: COLORS[index % COLORS.length],
+      textColor: 'white',
+    }
+  }))
+}
+
+const wheelData = createWheelData()
 
 interface TokenData {
   amount: number
@@ -58,15 +67,11 @@ export default function RouletteWheel() {
   const searchParams = useSearchParams()
 
   // Estados principales
-  const [isSpinning, setIsSpinning] = useState(false)
+  const [gameState, setGameState] = useState<'loading' | 'countdown' | 'spinning' | 'finished' | 'error'>('loading')
   const [mustSpin, setMustSpin] = useState(false)
   const [prizeIndex, setPrizeIndex] = useState(0)
-
   const [amount, setAmount] = useState<number>(0)
-  const [tokenVerified, setTokenVerified] = useState(false)
   const [winningAmount, setWinningAmount] = useState<number | null>(null)
-
-  const [showCountdown, setShowCountdown] = useState(true)
   const [countdown, setCountdown] = useState(5)
   const [error, setError] = useState<string | null>(null)
 
@@ -78,12 +83,15 @@ export default function RouletteWheel() {
 
   // --------- useEffect: redimensiona window para confetti ---------
   useEffect(() => {
+    if (typeof window === 'undefined') return
+    
     const handleResize = () => {
       setWindowSize({
         width: window.innerWidth,
         height: window.innerHeight,
       })
     }
+    
     window.addEventListener('resize', handleResize)
     handleResize()
     return () => window.removeEventListener('resize', handleResize)
@@ -108,20 +116,24 @@ export default function RouletteWheel() {
     try {
       const resp = await fetch(`/api/token/verify?token=${token}`)
       const data = await resp.json()
+      
       if (!data.valid) {
         setError('Token inválido o expirado')
         return false
       }
+      
       if (data.used) {
         setError('Este código QR ya ha sido usado')
         return false
       }
-      // Marcamos como usado:
+      
+      // Marcamos como usado
       const usedOk = await markTokenAsUsed(token)
       if (!usedOk) {
         setError('Error al activar la ruleta')
         return false
       }
+      
       return true
     } catch (e) {
       console.error('Error verificando token:', e)
@@ -130,71 +142,126 @@ export default function RouletteWheel() {
     }
   }, [markTokenAsUsed])
 
-  // --------- useEffect: al montar, verificamos el token y extraemos "amount" ---------
+  // --------- useEffect: Inicialización del token ---------
   useEffect(() => {
     const tkn = searchParams?.get('tkn')
     if (!tkn) {
       setError('No se proporcionó un token')
+      setGameState('error')
       return
     }
 
-    (async () => {
-      const ok = await verifyToken(tkn)
-      if (!ok) return
-
-      // Si es válido, lo decodificamos para sacar "amount"
+    const initializeGame = async () => {
       try {
-        const decoded = jwt.decode(tkn) as TokenData
-        if (decoded && decoded.amount) {
-          setAmount(Number(decoded.amount))
-          setTokenVerified(true)
-        } else {
-          setError('Token inválido: no contiene monto')
+        const ok = await verifyToken(tkn)
+        if (!ok) {
+          setGameState('error')
+          return
         }
+
+        // Decodificar token para obtener el monto
+        const decoded = jwt.decode(tkn) as TokenData
+        if (!decoded || !decoded.amount || typeof decoded.amount !== 'number' || isNaN(decoded.amount)) {
+          setError('Token inválido: no contiene monto válido')
+          setGameState('error')
+          return
+        }
+
+        setAmount(Number(decoded.amount))
+        setGameState('countdown')
       } catch (e) {
         console.error('Error decodificando token:', e)
         setError('Error al decodificar el token')
+        setGameState('error')
       }
-    })()
+    }
+
+    initializeGame()
   }, [searchParams, verifyToken])
 
-  // --------- useEffect: Countdown para esperar 5 segundos antes de girar ---------
+  // --------- useEffect: Manejo del countdown ---------
   useEffect(() => {
-    if (!tokenVerified) return
+    if (gameState !== 'countdown') return
 
-    if (showCountdown && countdown > 0) {
+    if (countdown > 0) {
       const timer = setTimeout(() => {
-        setCountdown((c) => c - 1)
+        setCountdown(prev => prev - 1)
       }, 1000)
       return () => clearTimeout(timer)
+    } else {
+      // Countdown terminó, iniciar el juego
+      startGame()
     }
+  }, [countdown, gameState])
 
-    if (showCountdown && countdown === 0) {
-      setShowCountdown(false)
-      spinWheel()
-    }
-  }, [countdown, showCountdown, tokenVerified])
-
-  // --------- Función que dispara el giro de la ruleta ---------
-  const spinWheel = () => {
-    if (isSpinning) return
+  // --------- Función para iniciar el juego ---------
+  const startGame = useCallback(() => {
+    if (gameState !== 'countdown' || validMultipliers.length === 0) return
     
-    // Primero determinamos el multiplicador aleatorio
+    // Seleccionar segmento aleatorio
     const randomIdx = Math.floor(Math.random() * validMultipliers.length)
-    console.log('Segmento seleccionado:', randomIdx)
-    console.log('Porcentaje que debería mostrar:', `${Math.round(validMultipliers[randomIdx] * 100)}%`)
-    console.log('Monto inicial:', amount)
-    console.log('Multiplicador usado:', validMultipliers[randomIdx])
-    console.log('Premio calculado:', Math.round(amount * validMultipliers[randomIdx]))
+    const selectedMultiplier = validMultipliers[randomIdx]
     
-    // Establecemos el índice del premio ANTES de empezar a girar
+    // Validar que tenemos datos válidos
+    if (typeof selectedMultiplier !== 'number' || isNaN(selectedMultiplier) || !isFinite(selectedMultiplier)) {
+      setError('Error en la configuración del juego')
+      setGameState('error')
+      return
+    }
+    
+    console.log('Segmento seleccionado:', randomIdx)
+    console.log('Porcentaje que debería mostrar:', `${Math.round(selectedMultiplier * 100)}%`)
+    console.log('Monto inicial:', amount)
+    console.log('Multiplicador usado:', selectedMultiplier)
+    console.log('Premio calculado:', Math.round(amount * selectedMultiplier))
+    
     setPrizeIndex(randomIdx)
-    setIsSpinning(true)
+    setGameState('spinning')
     setMustSpin(true)
-  }
+  }, [gameState, amount])
 
-  // --------- Si hay error, lo mostramos ---------
-  if (error) {
+  // --------- Callback cuando la ruleta para ---------
+  const handleStopSpinning = useCallback(() => {
+    // Validar índice
+    if (prizeIndex < 0 || prizeIndex >= validMultipliers.length) {
+      console.error('Índice de premio inválido:', prizeIndex)
+      setError('Error en el cálculo del premio')
+      setGameState('error')
+      return
+    }
+    
+    const multiplier = validMultipliers[prizeIndex]
+    
+    // Validar multiplicador
+    if (typeof multiplier !== 'number' || isNaN(multiplier) || !isFinite(multiplier)) {
+      console.error('Multiplicador inválido:', multiplier)
+      setError('Error en el cálculo del premio')
+      setGameState('error')
+      return
+    }
+    
+    // Validar monto
+    if (typeof amount !== 'number' || isNaN(amount) || !isFinite(amount) || amount <= 0) {
+      console.error('Monto inválido:', amount)
+      setError('Error en el monto base')
+      setGameState('error')
+      return
+    }
+    
+    const finalAmount = Math.round(amount * multiplier)
+    
+    console.log('onStopSpinning - Segmento donde paró:', prizeIndex)
+    console.log('onStopSpinning - Multiplicador:', multiplier)
+    console.log('onStopSpinning - Monto base:', amount)
+    console.log('onStopSpinning - Premio final:', finalAmount)
+    
+    setWinningAmount(finalAmount)
+    setMustSpin(false)
+    setGameState('finished')
+  }, [prizeIndex, amount])
+
+  // --------- Renderizado condicional por estado ---------
+  if (gameState === 'error' || error) {
     return (
       <Box
         display="flex"
@@ -205,13 +272,27 @@ export default function RouletteWheel() {
         color="white"
       >
         <Typography variant="h6" textAlign="center" px={2}>
-          {error}
+          {error || 'Error inesperado'}
         </Typography>
       </Box>
     )
   }
 
-  // --------- Render principal ---------
+  if (gameState === 'loading') {
+    return (
+      <Box
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+        minHeight="100vh"
+        bgcolor="black"
+        color="white"
+      >
+        <Typography variant="h6">Cargando...</Typography>
+      </Box>
+    )
+  }
+
   return (
     <Box
       sx={{
@@ -226,8 +307,8 @@ export default function RouletteWheel() {
         overflow: 'hidden',
       }}
     >
-      {/** Si ya hay premio y la ruleta no está girando, mostramos confetti */}
-      {winningAmount !== null && !isSpinning && (
+      {/* Confetti para cuando ganó */}
+      {gameState === 'finished' && winningAmount !== null && (
         <Confetti
           width={windowSize.width}
           height={windowSize.height}
@@ -237,8 +318,8 @@ export default function RouletteWheel() {
         />
       )}
 
-      {/** Mientras countdown > 0, mostramos la cuenta regresiva */}
-      {showCountdown ? (
+      {/* Countdown */}
+      {gameState === 'countdown' && (
         <Box
           sx={{
             display: 'flex',
@@ -290,8 +371,10 @@ export default function RouletteWheel() {
             {countdown}
           </Typography>
         </Box>
-      ) : (
-        /** Una vez que termina el countdown, mostramos la ruleta y, si ya ganó, el premio */
+      )}
+
+      {/* Juego (spinning o finished) */}
+      {(gameState === 'spinning' || gameState === 'finished') && (
         <Fade in timeout={800}>
           <Box
             sx={{
@@ -309,8 +392,8 @@ export default function RouletteWheel() {
               gap: 4,
             }}
           >
-            {/** Mensaje "girando por X guaraníes" antes de que aparezca el premio */}
-            {winningAmount === null && (
+            {/* Mensaje girando */}
+            {gameState === 'spinning' && (
               <Typography
                 variant="h4"
                 gutterBottom
@@ -331,6 +414,7 @@ export default function RouletteWheel() {
               </Typography>
             )}
 
+            {/* Contenedor de la ruleta */}
             <Box
               sx={{
                 width: '90%',
@@ -341,13 +425,13 @@ export default function RouletteWheel() {
                 justifyContent: 'center',
                 alignItems: 'center',
                 animation:
-                  winningAmount !== null && !isSpinning
+                  gameState === 'finished'
                     ? `${moveUpAnimation} 1s cubic-bezier(0.4, 0, 0.2, 1) forwards`
                     : 'none',
                 transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
-              {/** Puntero dorado fijo arriba */}
+              {/* Puntero dorado */}
               <Box
                 sx={{
                   position: 'absolute',
@@ -364,7 +448,7 @@ export default function RouletteWheel() {
                 }}
               />
 
-              {/** Contenedor de la ruleta (300×300) */}
+              {/* Ruleta */}
               <Box
                 sx={{
                   width: 300,
@@ -375,64 +459,32 @@ export default function RouletteWheel() {
                   alignItems: 'center',
                 }}
               >
-                {/**—
-                  Component <Wheel /> 
-                  MUST receive:
-                  1) mustStartSpinning={mustSpin} 
-                  2) prizeNumber={prizeIndex} (entre 0 y data.length-1) 
-                  3) data={data} (array de longitud N)
-                  —*/}
-                <Wheel
-                  mustStartSpinning={mustSpin}
-                  prizeNumber={prizeIndex}
-                  data={data}
-                  backgroundColors={COLORS}
-                  textColors={['white']}
-                  outerBorderColor="#ccc"
-                  outerBorderWidth={2}
-                  innerBorderColor="#666"
-                  innerBorderWidth={1}
-                  innerRadius={0}
-                  radiusLineColor="#666"
-                  radiusLineWidth={1}
-                  fontSize={20}
-                  onStopSpinning={() => {
-                    // Validamos que prizeIndex exista en validMultipliers
-                    const multiplier = validMultipliers?.[prizeIndex]
-                    console.log('onStopSpinning - Segmento donde paró:', prizeIndex)
-                    console.log('onStopSpinning - Multiplicador:', multiplier)
-                    console.log('onStopSpinning - Monto base:', amount)
-                    
-                    if (
-                      multiplier === undefined ||
-                      typeof multiplier !== 'number' ||
-                      isNaN(multiplier) ||
-                      typeof amount !== 'number' ||
-                      isNaN(amount)
-                    ) {
-                      console.error(
-                        'ERROR interno: multipliers/prizeIndex no coincide:',
-                        { multiplier, amount, prizeIndex }
-                      )
-                      return
-                    }
-                    
-                    const finalAmount = Math.round(amount * multiplier)
-                    console.log('onStopSpinning - Premio final:', finalAmount)
-                    
-                    setWinningAmount(finalAmount)
-                    setMustSpin(false)
-                    setIsSpinning(false)
-                  }}
-                  pointerProps={{
-                    style: { display: 'none' }, // ocultamos el puntero interno de la librería
-                  }}
-                />
+                {wheelData.length > 0 && prizeIndex >= 0 && prizeIndex < wheelData.length && (
+                  <Wheel
+                    mustStartSpinning={mustSpin}
+                    prizeNumber={prizeIndex}
+                    data={wheelData}
+                    backgroundColors={COLORS}
+                    textColors={['white']}
+                    outerBorderColor="#ccc"
+                    outerBorderWidth={2}
+                    innerBorderColor="#666"
+                    innerBorderWidth={1}
+                    innerRadius={0}
+                    radiusLineColor="#666"
+                    radiusLineWidth={1}
+                    fontSize={20}
+                    onStopSpinning={handleStopSpinning}
+                    pointerProps={{
+                      style: { display: 'none' },
+                    }}
+                  />
+                )}
               </Box>
             </Box>
 
-            {/** Si ya hay premio y la ruleta paró, mostramos "¡Felicidades! Ganaste X GS." */}
-            {winningAmount !== null && !isSpinning && (
+            {/* Mensaje de premio */}
+            {gameState === 'finished' && winningAmount !== null && (
               <Box
                 sx={{
                   textAlign: 'center',
