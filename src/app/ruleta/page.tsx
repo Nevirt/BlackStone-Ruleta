@@ -36,16 +36,26 @@ export default function RuletaPage() {
     }
 
     try {
-      const base64Payload = token.split('.')[1]
-      const payload = JSON.parse(atob(base64Payload))
+      // Decodificar JWT manualmente (solo en cliente)
+      const base64 = token.split('.')[1]
+      const jsonPayload = JSON.parse(
+        typeof window !== 'undefined'
+          ? decodeURIComponent(
+              atob(base64)
+                .split('')
+                .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                .join('')
+            )
+          : '{}'
+      )
 
-      if (payload && payload.amount) {
-        setAmount(payload.amount)
+      if (jsonPayload.amount) {
+        setAmount(jsonPayload.amount)
       } else {
         setError('Token inválido')
       }
-    } catch (error) {
-      console.error('Error al decodificar token:', error)
+    } catch (err) {
+      console.error('Error al decodificar token:', err)
       setError('Error al procesar el token')
     }
   }, [searchParams])
