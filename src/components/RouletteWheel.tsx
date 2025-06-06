@@ -224,13 +224,18 @@ export default function RouletteWheel() {
   }
 
   // Aseguramos que los datos de la ruleta estén en el mismo orden que MULTIPLIERS
-  const data = MULTIPLIERS.map((multiplier, index) => ({
+  const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
+
+  const data = validMultipliers.map((multiplier, index) => ({
     option: `${(multiplier * 100).toFixed(0)}%`,
     style: {
       backgroundColor: COLORS[index % COLORS.length],
       textColor: 'white',
     }
   }))
+
+  const randomSegment = Math.floor(Math.random() * validMultipliers.length)
+  setPrizeIndex(randomSegment)
 
   if (error) {
     return (
@@ -404,7 +409,7 @@ export default function RouletteWheel() {
                   mustStartSpinning={mustSpin}
                   prizeNumber={prizeIndex}
                   onStopSpinning={() => {
-                    const multiplier = MULTIPLIERS[prizeIndex]
+                    const multiplier = validMultipliers[prizeIndex]
                     if (!amount || !multiplier || isNaN(amount) || isNaN(multiplier)) {
                       console.error('Valores inválidos al calcular premio:', amount, multiplier)
                       return
