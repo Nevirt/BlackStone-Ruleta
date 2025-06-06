@@ -217,7 +217,7 @@ export default function RouletteWheel() {
   const spinWheel = () => {
     if (isSpinning) return
 
-    const randomSegment = Math.floor(Math.random() * SEGMENTS)
+    const randomSegment = Math.floor(Math.random() * validMultipliers.length)
     setPrizeIndex(randomSegment)
     setIsSpinning(true)
     setMustSpin(true)
@@ -406,7 +406,19 @@ export default function RouletteWheel() {
                   mustStartSpinning={mustSpin}
                   prizeNumber={prizeIndex}
                   onStopSpinning={() => {
-                    const multiplier = validMultipliers[prizeIndex]
+                    const multiplier = validMultipliers?.[prizeIndex]
+
+                    if (
+                      multiplier === undefined ||
+                      typeof multiplier !== 'number' ||
+                      isNaN(multiplier) ||
+                      typeof amount !== 'number' ||
+                      isNaN(amount)
+                    ) {
+                      console.error('Multiplicador o monto inválido', { multiplier, amount, prizeIndex })
+                      return
+                    }
+
                     if (!amount || !multiplier || isNaN(amount) || isNaN(multiplier)) {
                       console.error('Valores inválidos al calcular premio:', amount, multiplier)
                       return
