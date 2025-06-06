@@ -1,17 +1,20 @@
-// Almacenamiento global de tokens usados
-export const usedTokens = new Set<string>();
+import { Redis } from '@upstash/redis'
 
-// Función para verificar si un token está usado
-export const isTokenUsed = (token: string): boolean => {
-  return usedTokens.has(token);
-};
+// Usamos las variables creadas automáticamente por Vercel
+const redis = new Redis({
+  url: process.env.KV_REST_API_URL!,
+  token: process.env.KV_REST_API_TOKEN!,
+})
 
-// Función para marcar un token como usado
-export const markTokenAsUsed = (token: string): void => {
-  usedTokens.add(token);
-};
+export const isTokenUsed = async (token: string): Promise<boolean> => {
+  return Boolean(await redis.get(`used:${token}`))
+}
 
-// Función para obtener todos los tokens usados
-export const getUsedTokens = (): string[] => {
-  return Array.from(usedTokens);
-}; 
+export const markTokenAsUsed = async (token: string): Promise<void> => {
+  await redis.set(`used:${token}`, '1')
+}
+
+export const getUsedTokens = async (): Promise<string[]> => {
+  const keys = await redis.keys('used:*')
+  return keys.map((key) => key.replace('used:', ''))
+}
