@@ -239,7 +239,9 @@ export default function RouletteWheel() {
     setFinalRotation(finalAngle)
 
     setTimeout(() => {
-      const multiplier = MULTIPLIERS[SEGMENTS - 1 - randomSegment]
+      // Como el puntero está en la parte superior, el multiplicador debe corresponder
+      // directamente con el segmento que está en esa posición
+      const multiplier = MULTIPLIERS[randomSegment]
       const finalAmount = amount * multiplier
       setWinningAmount(finalAmount)
       setIsSpinning(false)
