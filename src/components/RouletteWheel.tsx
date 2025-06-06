@@ -7,12 +7,10 @@ import { useSearchParams } from 'next/navigation'
 import jwt from 'jsonwebtoken'
 import dynamic from 'next/dynamic'
 
-// Importamos Confetti de forma dinámica para evitar problemas de SSR
-const Confetti = dynamic(() => import('react-confetti'), {
-  ssr: false
-})
+// Para que no rompa en SSR:
+const Confetti = dynamic(() => import('react-confetti'), { ssr: false })
 
-// Keyframes para animaciones
+// ---------- ANIMACIONES ----------
 const pulseAnimation = keyframes`
  0% { transform: scale(1); }
  50% { transform: scale(1.1); }
@@ -30,182 +28,143 @@ const slideUpAnimation = keyframes`
  100% { transform: translateY(0); opacity: 1; }
 `
 
-interface RouletteData {
-  option: string
+const moveUpAnimation = keyframes`
+ 0% { transform: translateY(0); }
+ 100% { transform: translateY(-15vh); }
+`
+
+// ---------- CONSTANTES ----------
+const COLORS = ['#1a1a1a', '#333333']
+const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+
+// Filtramos aquí mismo para tener un array “limpio”:
+const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
+
+// Montamos el array de SEGMENTOS que usa <Wheel />
+const data = validMultipliers.map((multiplier, index) => ({
+  option: `${Math.round(multiplier * 100)}%`,
   style: {
-    backgroundColor: string
-    textColor: string
+    backgroundColor: COLORS[index % COLORS.length],
+    textColor: 'white',
   }
-}
+}))
 
 interface TokenData {
   amount: number
 }
 
-const SEGMENTS = 10
-const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
-const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
-const validMultipliers = MULTIPLIERS.filter((m) => typeof m === 'number' && !isNaN(m))
-
-const moveUpAnimation = keyframes`
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(-15vh);
-  }
-`
-
-const shineAnimation = keyframes`
-  0% {
-    background-position: -100% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
-`
-
-const pulseGlow = keyframes`
-  0%, 100% {
-    text-shadow: 0 0 15px rgba(255,215,0,0.5);
-  }
-  50% {
-    text-shadow: 0 0 30px rgba(255,215,0,0.8), 0 0 60px rgba(255,215,0,0.4);
-  }
-`
-
-const bounceAnimation = keyframes`
-  0%, 20%, 50%, 80%, 100% {
-    transform: translateY(0);
-  }
-  40% {
-    transform: translateY(-10px);
-  }
-  60% {
-    transform: translateY(-5px);
-  }
-`
-
+// ---------- COMPONENTE PRINCIPAL ----------
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
-  const [isSpinning, setIsSpinning] = useState(false)
-  const [winningAmount, setWinningAmount] = useState<number | null>(null)
-  const [showCountdown, setShowCountdown] = useState(true)
-  const [countdown, setCountdown] = useState(5)
-  const [amount, setAmount] = useState<number>(0)
-  const [error, setError] = useState<string | null>(null)
-  const [tokenVerified, setTokenVerified] = useState(false)
-  const [windowSize, setWindowSize] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0
-  })
 
+  // Estados principales
+  const [isSpinning, setIsSpinning] = useState(false)
   const [mustSpin, setMustSpin] = useState(false)
   const [prizeIndex, setPrizeIndex] = useState(0)
 
-  // Actualizar tamaño de ventana para el confeti
+  const [amount, setAmount] = useState<number>(0)
+  const [tokenVerified, setTokenVerified] = useState(false)
+  const [winningAmount, setWinningAmount] = useState<number | null>(null)
+
+  const [showCountdown, setShowCountdown] = useState(true)
+  const [countdown, setCountdown] = useState(5)
+  const [error, setError] = useState<string | null>(null)
+
+  // Para confetti
+  const [windowSize, setWindowSize] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 0,
+    height: typeof window !== 'undefined' ? window.innerHeight : 0,
+  })
+
+  // --------- useEffect: redimensiona window para confetti ---------
   useEffect(() => {
     const handleResize = () => {
       setWindowSize({
         width: window.innerWidth,
-        height: window.innerHeight
+        height: window.innerHeight,
       })
     }
-
     window.addEventListener('resize', handleResize)
     handleResize()
-
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  // --------- Funciones de token-verification ---------
   const markTokenAsUsed = useCallback(async (token: string) => {
     try {
-      const response = await fetch('/api/token/use', {
+      const resp = await fetch('/api/token/use', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token }),
       })
-
-      if (!response.ok) {
-        console.error('Error al marcar token como usado')
-        return false
-      }
-
-      return true
-    } catch (error) {
-      console.error('Error al marcar token como usado:', error)
+      return resp.ok
+    } catch (e) {
+      console.error('Error al marcar token como usado:', e)
       return false
     }
   }, [])
 
   const verifyToken = useCallback(async (token: string) => {
     try {
-      const response = await fetch(`/api/token/verify?token=${token}`)
-      const data = await response.json()
-
+      const resp = await fetch(`/api/token/verify?token=${token}`)
+      const data = await resp.json()
       if (!data.valid) {
         setError('Token inválido o expirado')
         return false
       }
-
       if (data.used) {
         setError('Este código QR ya ha sido usado')
         return false
       }
-
-      // Marcamos el token como usado inmediatamente después de verificar que es válido
-      const markAsUsedResponse = await markTokenAsUsed(token)
-      if (!markAsUsedResponse) {
+      // Marcamos como usado:
+      const usedOk = await markTokenAsUsed(token)
+      if (!usedOk) {
         setError('Error al activar la ruleta')
         return false
       }
-
       return true
-    } catch (error) {
-      console.error('Error verificando token:', error)
+    } catch (e) {
+      console.error('Error verificando token:', e)
       setError('Error al verificar el token')
       return false
     }
-  }, [])
+  }, [markTokenAsUsed])
 
+  // --------- useEffect: al montar, verificamos el token y extraemos “amount” ---------
   useEffect(() => {
-    const token = searchParams?.get('tkn')
-
-    if (!token) {
+    const tkn = searchParams?.get('tkn')
+    if (!tkn) {
       setError('No se proporcionó un token')
       return
     }
 
-    const initializeGame = async () => {
-      const isValid = await verifyToken(token)
-      if (!isValid) return
+    (async () => {
+      const ok = await verifyToken(tkn)
+      if (!ok) return
 
+      // Si es válido, lo decodificamos para sacar “amount”
       try {
-        const decoded = jwt.decode(token) as TokenData
+        const decoded = jwt.decode(tkn) as TokenData
         if (decoded && decoded.amount) {
           setAmount(Number(decoded.amount))
           setTokenVerified(true)
         } else {
           setError('Token inválido: no contiene monto')
         }
-      } catch (error) {
-        console.error('Error decodificando token:', error)
+      } catch (e) {
+        console.error('Error decodificando token:', e)
         setError('Error al decodificar el token')
       }
-    }
-    
-    console.log({ MULTIPLIERS, validMultipliers, data, prizeIndex });
-    initializeGame()
+    })()
   }, [searchParams, verifyToken])
 
+  // --------- useEffect: Countdown para esperar 5 segundos antes de girar ---------
   useEffect(() => {
     if (!tokenVerified) return
 
     if (showCountdown && countdown > 0) {
       const timer = setTimeout(() => {
-        setCountdown(countdown - 1)
+        setCountdown((c) => c - 1)
       }, 1000)
       return () => clearTimeout(timer)
     }
@@ -216,23 +175,17 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, tokenVerified])
 
+  // --------- Función que dispara el giro de la ruleta ---------
   const spinWheel = () => {
     if (isSpinning) return
-
-    const randomSegment = Math.floor(Math.random() * validMultipliers.length)
-    setPrizeIndex(randomSegment)
+    // Generamos índice aleatorio entre 0 y validMultipliers.length-1
+    const randomIdx = Math.floor(Math.random() * validMultipliers.length)
+    setPrizeIndex(randomIdx)
     setIsSpinning(true)
     setMustSpin(true)
   }
 
-  const data = validMultipliers.map((multiplier, index) => ({
-    option: `${(multiplier * 100).toFixed(0)}%`,
-    style: {
-      backgroundColor: COLORS[index % COLORS.length],
-      textColor: 'white',
-    }
-  }))
-
+  // --------- Si hay error, lo mostramos ---------
   if (error) {
     return (
       <Box
@@ -250,6 +203,7 @@ export default function RouletteWheel() {
     )
   }
 
+  // --------- Render principal ---------
   return (
     <Box
       sx={{
@@ -261,10 +215,11 @@ export default function RouletteWheel() {
         justifyContent: 'center',
         p: 2,
         color: 'white',
-        overflow: 'hidden'
+        overflow: 'hidden',
       }}
     >
-      {winningAmount && !isSpinning && (
+      {/** Si ya hay premio y la ruleta no está girando, mostramos confetti */}
+      {winningAmount !== null && !isSpinning && (
         <Confetti
           width={windowSize.width}
           height={windowSize.height}
@@ -274,6 +229,7 @@ export default function RouletteWheel() {
         />
       )}
 
+      {/** Mientras countdown > 0, mostramos la cuenta regresiva */}
       {showCountdown ? (
         <Box
           sx={{
@@ -287,7 +243,7 @@ export default function RouletteWheel() {
             right: 0,
             bottom: 0,
             gap: 3,
-            animation: `${slideUpAnimation} 0.5s ease-out`
+            animation: `${slideUpAnimation} 0.5s ease-out`,
           }}
         >
           <Typography
@@ -300,7 +256,7 @@ export default function RouletteWheel() {
               textFillColor: 'transparent',
               textAlign: 'center',
               animation: `${glowAnimation} 2s ease-in-out infinite`,
-              px: 2
+              px: 2,
             }}
           >
             ¿LISTO?
@@ -310,17 +266,25 @@ export default function RouletteWheel() {
             sx={{
               fontSize: { xs: '8rem', sm: '12rem' },
               fontWeight: 'bold',
-              color: countdown > 3 ? '#4CAF50' : countdown > 2 ? '#FFC107' : countdown > 1 ? '#FF9800' : '#F44336',
+              color:
+                countdown > 3
+                  ? '#4CAF50'
+                  : countdown > 2
+                  ? '#FFC107'
+                  : countdown > 1
+                  ? '#FF9800'
+                  : '#F44336',
               animation: `${pulseAnimation} 1s ease-in-out infinite`,
               textShadow: '0 0 20px rgba(255,255,255,0.5)',
-              transition: 'color 0.3s ease'
+              transition: 'color 0.3s ease',
             }}
           >
             {countdown}
           </Typography>
         </Box>
       ) : (
-        <Fade in={true} timeout={800}>
+        /** Una vez que termina el countdown, mostramos la ruleta y, si ya ganó, el premio */
+        <Fade in timeout={800}>
           <Box
             sx={{
               display: 'flex',
@@ -334,10 +298,11 @@ export default function RouletteWheel() {
               left: 0,
               right: 0,
               bottom: 0,
-              gap: 4
+              gap: 4,
             }}
           >
-            {!winningAmount && (
+            {/** Mensaje “girando por X guaraníes” antes de que aparezca el premio */}
+            {winningAmount === null && (
               <Typography
                 variant="h4"
                 gutterBottom
@@ -351,7 +316,7 @@ export default function RouletteWheel() {
                   px: 2,
                   position: 'absolute',
                   top: '10%',
-                  width: '100%'
+                  width: '100%',
                 }}
               >
                 ¡GIRANDO POR {new Intl.NumberFormat('es-PY').format(amount)} GS.!
@@ -367,13 +332,14 @@ export default function RouletteWheel() {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                animation: winningAmount && !isSpinning
-                  ? `${moveUpAnimation} 1s cubic-bezier(0.4, 0, 0.2, 1) forwards`
-                  : 'none',
-                transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)'
+                animation:
+                  winningAmount !== null && !isSpinning
+                    ? `${moveUpAnimation} 1s cubic-bezier(0.4, 0, 0.2, 1) forwards`
+                    : 'none',
+                transition: 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)',
               }}
             >
-              {/* Puntero dorado */}
+              {/** Puntero dorado fijo arriba */}
               <Box
                 sx={{
                   position: 'absolute',
@@ -386,11 +352,11 @@ export default function RouletteWheel() {
                   borderRight: '15px solid transparent',
                   borderTop: '30px solid #FFD700',
                   filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
-                  zIndex: 2
+                  zIndex: 2,
                 }}
               />
 
-              {/* Contenedor de la ruleta */}
+              {/** Contenedor de la ruleta (300×300) */}
               <Box
                 sx={{
                   width: 300,
@@ -401,33 +367,16 @@ export default function RouletteWheel() {
                   alignItems: 'center',
                 }}
               >
+                {/**—
+                  Component <Wheel /> 
+                  MUST receive:
+                  1) mustStartSpinning={mustSpin} 
+                  2) prizeNumber={prizeIndex} (entre 0 y data.length-1) 
+                  3) data={data} (array de longitud N)
+                  —*/}
                 <Wheel
                   mustStartSpinning={mustSpin}
                   prizeNumber={prizeIndex}
-                  onStopSpinning={() => {
-                    const multiplier = validMultipliers?.[prizeIndex]
-
-                    if (
-                      multiplier === undefined ||
-                      typeof multiplier !== 'number' ||
-                      isNaN(multiplier) ||
-                      typeof amount !== 'number' ||
-                      isNaN(amount)
-                    ) {
-                      console.error('Multiplicador o monto inválido', { multiplier, amount, prizeIndex })
-                      return
-                    }
-
-                    if (!amount || !multiplier || isNaN(amount) || isNaN(multiplier)) {
-                      console.error('Valores inválidos al calcular premio:', amount, multiplier)
-                      return
-                    }
-
-                    const finalAmount = amount * multiplier
-                    setWinningAmount(finalAmount)
-                    setMustSpin(false)
-                    setIsSpinning(false)
-                  }}
                   data={data}
                   backgroundColors={COLORS}
                   textColors={['white']}
@@ -439,16 +388,36 @@ export default function RouletteWheel() {
                   radiusLineColor="#666"
                   radiusLineWidth={1}
                   fontSize={20}
-                  pointerProps={{
-                    style: {
-                      display: 'none'
+                  onStopSpinning={() => {
+                    // Validamos que prizeIndex exista en validMultipliers
+                    const multiplier = validMultipliers?.[prizeIndex]
+                    if (
+                      multiplier === undefined ||
+                      typeof multiplier !== 'number' ||
+                      isNaN(multiplier) ||
+                      typeof amount !== 'number' ||
+                      isNaN(amount)
+                    ) {
+                      console.error(
+                        'ERROR interno: multipliers/prizeIndex no coincide:',
+                        { multiplier, amount, prizeIndex }
+                      )
+                      return
                     }
+                    const finalAmount = amount * multiplier
+                    setWinningAmount(finalAmount)
+                    setMustSpin(false)
+                    setIsSpinning(false)
+                  }}
+                  pointerProps={{
+                    style: { display: 'none' }, // ocultamos el puntero interno de la librería
                   }}
                 />
               </Box>
             </Box>
 
-            {winningAmount && !isSpinning && (
+            {/** Si ya hay premio y la ruleta paró, mostramos “¡Felicidades! Ganaste X GS.” */}
+            {winningAmount !== null && !isSpinning && (
               <Box
                 sx={{
                   textAlign: 'center',
@@ -456,7 +425,7 @@ export default function RouletteWheel() {
                   bottom: '15%',
                   width: '100%',
                   px: 2,
-                  animation: `${slideUpAnimation} 0.8s ease-out`
+                  animation: `${slideUpAnimation} 0.8s ease-out`,
                 }}
               >
                 <Typography
@@ -467,7 +436,7 @@ export default function RouletteWheel() {
                     background: 'linear-gradient(45deg, #4CAF50 30%, #81C784 90%)',
                     backgroundClip: 'text',
                     textFillColor: 'transparent',
-                    animation: `${glowAnimation} 2s ease-in-out infinite`
+                    animation: `${glowAnimation} 2s ease-in-out infinite`,
                   }}
                 >
                   ¡FELICIDADES!
@@ -477,7 +446,7 @@ export default function RouletteWheel() {
                   sx={{
                     color: '#4CAF50',
                     fontWeight: 'bold',
-                    textShadow: '0 0 10px rgba(76,175,80,0.5)'
+                    textShadow: '0 0 10px rgba(76,175,80,0.5)',
                   }}
                 >
                   GANASTE
@@ -488,7 +457,7 @@ export default function RouletteWheel() {
                     mt: 2,
                     fontWeight: 'bold',
                     color: '#81C784',
-                    textShadow: '0 0 15px rgba(129,199,132,0.6)'
+                    textShadow: '0 0 15px rgba(129,199,132,0.6)',
                   }}
                 >
                   {new Intl.NumberFormat('es-PY').format(winningAmount)} GS.
