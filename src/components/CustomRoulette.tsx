@@ -40,6 +40,10 @@ export default function CustomRoulette({
       const segmentCenter = segmentStart + (segmentAngle / 2)
       const targetAngle = -segmentCenter
       
+      // Debug temporal
+      console.log(`Segmento objetivo: ${targetSegment} (${segments[targetSegment]})`)
+      console.log(`Centro calculado: ${segmentCenter}°, Rotación: ${targetAngle}°`)
+      
       // Agregar rotaciones extra para el efecto de giro
       const extraRotations = (3 + Math.random() * 2) * 360
       const finalRotation = targetAngle + extraRotations
@@ -73,6 +77,17 @@ export default function CustomRoulette({
   const createSegment = (index: number) => {
     const startAngle = (index * segmentAngle) - 90
     const endAngle = ((index + 1) * segmentAngle) - 90
+    
+    // Debug temporal - mostrar todos los centros al crear el primer segmento
+    if (index === 0) {
+      console.log('=== POSICIONES DE SEGMENTOS ===')
+      segments.forEach((seg, i) => {
+        const start = (i * segmentAngle) - 90
+        const center = start + (segmentAngle / 2)
+        console.log(`${i}: ${seg} → centro en ${center.toFixed(1)}°`)
+      })
+      console.log('===============================')
+    }
     
     const startAngleRad = (startAngle * Math.PI) / 180
     const endAngleRad = (endAngle * Math.PI) / 180
