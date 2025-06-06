@@ -268,7 +268,7 @@ export default function RouletteWheel() {
     setGameState('finished')
     
     console.log('handleStopSpinning - Estado cambiado a finished con premio:', finalAmount)
-  }, [prizeIndex, amount, gameState])
+  }, [prizeIndex, amount]) // Removí gameState de las dependencias para estabilizar el callback
 
   // --------- Renderizado condicional por estado ---------
   if (gameState === 'error' || error) {
