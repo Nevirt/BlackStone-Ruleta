@@ -11,7 +11,7 @@ export default function ActivarPage() {
   const searchParams = useSearchParams()
   const [status, setStatus] = useState<'activating' | 'success' | 'error'>('activating')
   const [message, setMessage] = useState('Activando ruleta...')
-
+  //hola
   useEffect(() => {
     const activateToken = async () => {
       const token = searchParams?.get('tkn')
