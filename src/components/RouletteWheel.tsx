@@ -234,9 +234,6 @@ export default function RouletteWheel() {
     }
   }))
 
-  const randomSegment = Math.floor(Math.random() * validMultipliers.length)
-  setPrizeIndex(randomSegment)
-
   if (error) {
     return (
       <Box
