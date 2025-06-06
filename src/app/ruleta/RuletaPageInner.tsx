@@ -92,7 +92,7 @@ export default function RuletaPage() {
 
   return (
     <Container maxWidth="lg" sx={{ p: 0 }}>
-      <RouletteWheel amount={amount} />
+      <RouletteWheel />
     </Container>
   )
 }
