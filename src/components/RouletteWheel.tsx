@@ -46,15 +46,12 @@ const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
 
-// Definimos la animación de rotación con una curva de animación más suave
+// Definimos la animación de rotación simple
 const rotateAnimation = keyframes`
-  0% {
+  from {
     transform: rotate(0deg);
   }
-  80% {
-    transform: rotate(calc(var(--final-rotation) - 30deg));
-  }
-  100% {
+  to {
     transform: rotate(var(--final-rotation));
   }
 `
@@ -345,33 +342,15 @@ export default function RouletteWheel() {
             
             <Box
               sx={{
-                position: 'relative',
                 width: '90%',
                 maxWidth: 400,
                 aspectRatio: '1',
+                position: 'relative',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center'
               }}
             >
-              {/* Pointer/Arrow */}
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: -10,
-                  left: '50%',
-                  transform: 'translateX(-50%)',
-                  width: 0,
-                  height: 0,
-                  borderLeft: '15px solid transparent',
-                  borderRight: '15px solid transparent',
-                  borderBottom: '30px solid #FFD700',
-                  filter: 'drop-shadow(0 0 5px rgba(255, 215, 0, 0.5))',
-                  zIndex: 2
-                }}
-              />
-
-              {/* Wheel Container */}
               <Box
                 sx={{
                   width: '100%',
@@ -380,9 +359,10 @@ export default function RouletteWheel() {
                   filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))',
                   '--final-rotation': `${finalRotation}deg`,
                   animation: isSpinning 
-                    ? `${rotateAnimation} 4.5s cubic-bezier(0.2, 0, 0.1, 1)` 
+                    ? `${rotateAnimation} 4.5s cubic-bezier(0.25, 0.1, 0.25, 1)` 
                     : 'none',
-                  transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`
+                  transform: `rotate(${isSpinning ? 0 : finalRotation}deg)`,
+                  transformOrigin: 'center center'
                 }}
               >
                 <Wheel
