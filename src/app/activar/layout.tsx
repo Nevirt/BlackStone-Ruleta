@@ -1,9 +1,4 @@
-import { Metadata } from 'next'
-
-export const metadata: Metadata = {
-  title: 'Activando Ruleta - BlackStone',
-  description: 'Activación de ruleta BlackStone',
-}
+export const dynamic = 'force-dynamic' // <-- Esto es lo que toma Next
 
 export default function ActivarLayout({
   children,
