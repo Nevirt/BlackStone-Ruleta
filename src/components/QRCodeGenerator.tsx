@@ -40,90 +40,52 @@ function QRCodeWithLogo({ value, size, logoSize = 60 }: QRCodeWithLogoProps) {
           const centerY = size / 2
           const radius = logoSize / 2 + 10
 
-          // Crear fondo blanco circular para el logo
-          ctx.fillStyle = '#ffffff'
+          // Crear fondo negro circular para el logo
+          ctx.fillStyle = '#000000'
           ctx.beginPath()
           ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI)
           ctx.fill()
 
-          // Agregar borde al círculo
-          ctx.strokeStyle = '#000000'
+          // Agregar borde blanco al círculo
+          ctx.strokeStyle = '#ffffff'
           ctx.lineWidth = 3
           ctx.stroke()
 
-          // Recrear el logo original de BlackStone con montañas complejas
-          const scale = logoSize / 100 // Escalar basado en el tamaño del logo
+          // Logo simple: dos montañas superpuestas (tamaño balanceado)
+          const scale = logoSize / 65 // Tamaño intermedio - más grandes pero sin tocar bordes
           
-          ctx.fillStyle = '#000000'
-          
-          // Primera montaña (izquierda)
+          // Primera montaña (atrás, más grande)
+          ctx.fillStyle = '#ffffff'
           ctx.beginPath()
-          ctx.moveTo(centerX - 30 * scale, centerY + 20 * scale)
-          ctx.lineTo(centerX - 15 * scale, centerY - 15 * scale)
-          ctx.lineTo(centerX, centerY + 20 * scale)
+          ctx.moveTo(centerX - 32 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX - 8 * scale, centerY - 20 * scale)
+          ctx.lineTo(centerX + 18 * scale, centerY + 20 * scale)
           ctx.closePath()
           ctx.fill()
 
-          // Segunda montaña (centro-izquierda, la más alta)
+          // Segunda montaña (adelante, superpuesta)
+          ctx.fillStyle = '#ffffff'
           ctx.beginPath()
-          ctx.moveTo(centerX - 10 * scale, centerY + 20 * scale)  
-          ctx.lineTo(centerX + 5 * scale, centerY - 20 * scale)
-          ctx.lineTo(centerX + 20 * scale, centerY + 20 * scale)
+          ctx.moveTo(centerX - 8 * scale, centerY + 20 * scale)
+          ctx.lineTo(centerX + 12 * scale, centerY - 25 * scale)
+          ctx.lineTo(centerX + 32 * scale, centerY + 20 * scale)
           ctx.closePath()
           ctx.fill()
 
-          // Tercera montaña (derecha)
-          ctx.beginPath()
-          ctx.moveTo(centerX + 10 * scale, centerY + 20 * scale)
-          ctx.lineTo(centerX + 25 * scale, centerY - 10 * scale)
-          ctx.lineTo(centerX + 35 * scale, centerY + 20 * scale)
-          ctx.closePath()
-          ctx.fill()
-
-          // Líneas blancas de detalle en las montañas
-          ctx.strokeStyle = '#ffffff'
-          ctx.lineWidth = 2 * scale
+          // Líneas negras de detalle en las montañas
+          ctx.strokeStyle = '#000000'
+          ctx.lineWidth = 1.8 * scale
           
           // Línea en la primera montaña
           ctx.beginPath()
-          ctx.moveTo(centerX - 18 * scale, centerY - 5 * scale)
-          ctx.lineTo(centerX - 12 * scale, centerY - 5 * scale)
+          ctx.moveTo(centerX - 14 * scale, centerY - 8 * scale)
+          ctx.lineTo(centerX - 6 * scale, centerY - 8 * scale)
           ctx.stroke()
 
-          // Líneas en la montaña central (dos líneas)
+          // Línea en la segunda montaña
           ctx.beginPath()
-          ctx.moveTo(centerX + 2 * scale, centerY - 10 * scale)
-          ctx.lineTo(centerX + 8 * scale, centerY - 10 * scale)
-          ctx.stroke()
-          
-          ctx.beginPath()
-          ctx.moveTo(centerX - 2 * scale, centerY - 2 * scale)
-          ctx.lineTo(centerX + 2 * scale, centerY - 2 * scale)  
-          ctx.stroke()
-
-          // Línea en la tercera montaña
-          ctx.beginPath()
-          ctx.moveTo(centerX + 22 * scale, centerY - 2 * scale)
-          ctx.lineTo(centerX + 28 * scale, centerY - 2 * scale)
-          ctx.stroke()
-
-          // Montañas internas superpuestas (solo contornos blancos)
-          ctx.fillStyle = 'transparent'
-          ctx.strokeStyle = '#ffffff'
-          ctx.lineWidth = 1.5 * scale
-
-          // Montaña interna 1
-          ctx.beginPath()
-          ctx.moveTo(centerX - 5 * scale, centerY + 20 * scale)
-          ctx.lineTo(centerX + 5 * scale, centerY + 5 * scale)
-          ctx.lineTo(centerX + 15 * scale, centerY + 20 * scale)
-          ctx.stroke()
-
-          // Montaña interna 2  
-          ctx.beginPath()
-          ctx.moveTo(centerX + 2 * scale, centerY + 20 * scale)
-          ctx.lineTo(centerX + 10 * scale, centerY + 8 * scale)
-          ctx.lineTo(centerX + 18 * scale, centerY + 20 * scale)
+          ctx.moveTo(centerX + 8 * scale, centerY - 12 * scale)
+          ctx.lineTo(centerX + 16 * scale, centerY - 12 * scale)
           ctx.stroke()
           
           console.log('BlackStone logo drawn successfully at center:', centerX, centerY)
