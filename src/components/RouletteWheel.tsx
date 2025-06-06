@@ -8,20 +8,20 @@ import jwt from 'jsonwebtoken'
 
 // Keyframes para animaciones
 const pulseAnimation = keyframes`
-  0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
+ 0% { transform: scale(1); }
+ 50% { transform: scale(1.1); }
+ 100% { transform: scale(1); }
 `
 
 const glowAnimation = keyframes`
-  0% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
-  50% { text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.6); }
-  100% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+ 0% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+ 50% { text-shadow: 0 0 20px rgba(255,255,255,0.8), 0 0 30px rgba(255,255,255,0.6); }
+ 100% { text-shadow: 0 0 5px rgba(255,255,255,0.5); }
 `
 
 const slideUpAnimation = keyframes`
-  0% { transform: translateY(20px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+ 0% { transform: translateY(20px); opacity: 0; }
+ 100% { transform: translateY(0); opacity: 1; }
 `
 
 interface RouletteData {
@@ -49,7 +49,6 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
-  const [prizeNumber, setPrizeNumber] = useState(0)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -150,73 +149,26 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
-  const launchConfetti = () => {
-    if (typeof window === 'undefined') return; // Evita errores en el SSR
-
-    import('canvas-confetti').then((module) => {
-      const confetti = module.default;
-
-      const duration = 3000;
-      const animationEnd = Date.now() + duration;
-      const defaults = {
-        startVelocity: 30,
-        spread: 360,
-        ticks: 60,
-        zIndex: 0,
-        colors: ['#ffffff', '#d1d1d1', '#a9a9a9'],
-      };
-
-      const randomInRange = (min: number, max: number) => {
-        return Math.random() * (max - min) + min;
-      };
-
-      const interval = setInterval(() => {
-        const timeLeft = animationEnd - Date.now();
-
-        if (timeLeft <= 0) {
-          return clearInterval(interval);
-        }
-
-        const particleCount = 50 * (timeLeft / duration);
-
-        confetti({
-          ...defaults,
-          particleCount: Math.floor(particleCount),
-          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
-        });
-
-        confetti({
-          ...defaults,
-          particleCount: Math.floor(particleCount),
-          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
-        });
-      }, 250);
-    });
-  };
-
-  const handleStopSpinning = () => {
-    const multiplier = MULTIPLIERS[prizeNumber]
-    const won = amount * multiplier
-    setWinningAmount(won)
-    setIsSpinning(false)
-    launchConfetti()
-  }
-
   const spinWheel = () => {
     if (isSpinning) return
 
-    const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    setPrizeNumber(randomSegment)
     setIsSpinning(true)
+    const spins = 5
+    const randomSegment = Math.floor(Math.random() * SEGMENTS)
+    const targetRotation = spins * 360 + (360 - (randomSegment * (360 / SEGMENTS)))
+
+    setTimeout(() => {
+      setIsSpinning(false)
+      const multiplier = MULTIPLIERS[randomSegment]
+      setWinningAmount(amount * multiplier)
+    }, 3000)
   }
 
   const data = MULTIPLIERS.map((multiplier, index) => ({
     option: `${(multiplier * 100).toFixed(0)}%`,
     style: {
       backgroundColor: COLORS[index % COLORS.length],
-      textColor: '#e0e0e0',
-      fontFamily: 'Montserrat, sans-serif',
-      fontWeight: 600,
+      textColor: 'white',
     }
   }))
 
@@ -278,6 +230,7 @@ export default function RouletteWheel() {
               animation: `${glowAnimation} 2s ease-in-out infinite`
             }}
           >
+            PREPÁRATE PARA GIRAR
             ¿LISTO?
           </Typography>
           <Typography
@@ -329,12 +282,12 @@ export default function RouletteWheel() {
                 maxWidth: 400,
                 aspectRatio: '1',
                 position: 'relative',
-                filter: 'drop-shadow(0 0 20px rgba(255,255,255,0.15))'
+                filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))'
               }}
             >
               <Wheel
                 mustStartSpinning={isSpinning}
-                prizeNumber={prizeNumber}
+                prizeNumber={0}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -347,12 +300,10 @@ export default function RouletteWheel() {
                 radiusLineWidth={1}
                 fontSize={20}
                 textDistance={85}
-                spinDuration={0.8}
-                onStopSpinning={handleStopSpinning}
               />
             </Box>
 
-            {winningAmount && !isSpinning && (
+            {winningAmount && (
               <Box
                 sx={{
                   textAlign: 'center',
@@ -401,4 +352,4 @@ export default function RouletteWheel() {
       )}
     </Box>
   )
-} 
+}
