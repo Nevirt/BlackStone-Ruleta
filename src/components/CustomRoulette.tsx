@@ -53,12 +53,16 @@ export default function CustomRoulette({
 
       // Simular el tiempo de la animación
       const timeout = setTimeout(() => {
-        console.log('CustomRoulette - Animación completada')
+        console.log('CustomRoulette - Timeout ejecutado, llamando onSpinComplete')
         setIsAnimating(false)
         onSpinComplete()
-      }, 4000) // 4 segundos de animación
+        console.log('CustomRoulette - onSpinComplete llamado')
+      }, 3000) // 3 segundos de animación
 
-      return () => clearTimeout(timeout)
+      return () => {
+        console.log('CustomRoulette - Limpiando timeout')
+        clearTimeout(timeout)
+      }
     }
   }, [isSpinning, targetSegment, segments.length, onSpinComplete, isAnimating])
 
@@ -154,7 +158,7 @@ export default function CustomRoulette({
         height={size}
         style={{
           transform: `rotate(${rotation}deg)`,
-          transition: isAnimating ? 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)' : 'none',
+          transition: isAnimating ? 'transform 3s cubic-bezier(0.25, 0.1, 0.25, 1)' : 'none',
         }}
       >
         {/* Borde exterior */}

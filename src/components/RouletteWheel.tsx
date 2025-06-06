@@ -75,6 +75,11 @@ export default function RouletteWheel() {
   const [countdown, setCountdown] = useState(5)
   const [error, setError] = useState<string | null>(null)
 
+  // Debug del estado
+  useEffect(() => {
+    console.log('Estado actual del juego:', { gameState, winningAmount, mustSpin })
+  }, [gameState, winningAmount, mustSpin])
+
   // Para confetti
   const [windowSize, setWindowSize] = useState({
     width: typeof window !== 'undefined' ? window.innerWidth : 0,
@@ -450,7 +455,10 @@ export default function RouletteWheel() {
             </Box>
 
             {/* Mensaje de premio */}
-            {gameState === 'finished' && winningAmount !== null && (
+            {(() => {
+              console.log('Renderizando mensaje de premio - gameState:', gameState, 'winningAmount:', winningAmount)
+              return gameState === 'finished' && winningAmount !== null
+            })() && (
               <Box
                 sx={{
                   textAlign: 'center',
@@ -493,7 +501,7 @@ export default function RouletteWheel() {
                     textShadow: '0 0 15px rgba(129,199,132,0.6)',
                   }}
                 >
-                  {new Intl.NumberFormat('es-PY').format(winningAmount)} GS.
+                  {new Intl.NumberFormat('es-PY').format(winningAmount || 0)} GS.
                 </Typography>
               </Box>
             )}
