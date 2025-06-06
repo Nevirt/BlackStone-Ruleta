@@ -39,6 +39,7 @@ interface TokenData {
 const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+const confetti = require('canvas-confetti')
 
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
@@ -54,17 +55,17 @@ export default function RouletteWheel() {
     try {
       const response = await fetch(`/api/token/verify?token=${token}`)
       const data = await response.json()
-      
+
       if (!data.valid) {
         setError('Token inválido o expirado')
         return false
       }
-      
+
       if (data.used) {
         setError('Este código QR ya ha sido usado')
         return false
       }
-      
+
       return true
     } catch (error) {
       console.error('Error verificando token:', error)
@@ -82,12 +83,12 @@ export default function RouletteWheel() {
         },
         body: JSON.stringify({ token }),
       })
-      
+
       if (!response.ok) {
         console.error('Error al marcar token como usado')
         return false
       }
-      
+
       return true
     } catch (error) {
       console.error('Error al marcar token como usado:', error)
@@ -97,7 +98,7 @@ export default function RouletteWheel() {
 
   useEffect(() => {
     const token = searchParams?.get('tkn')
-    
+
     if (!token) {
       setError('No se proporcionó un token')
       return
@@ -156,11 +157,26 @@ export default function RouletteWheel() {
     const spins = 5
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
     const targetRotation = spins * 360 + (360 - (randomSegment * (360 / SEGMENTS)))
-    
+
     setTimeout(() => {
       setIsSpinning(false)
       const multiplier = MULTIPLIERS[randomSegment]
-      setWinningAmount(amount * multiplier)
+      const won = amount * multiplier
+      setWinningAmount(won)
+
+      // Lanza confeti desde los costados
+      confetti({
+        particleCount: 100,
+        spread: 120,
+        origin: { x: 0 },
+        colors: ['#ffffff', '#d1d1d1', '#a9a9a9'],
+      })
+      confetti({
+        particleCount: 100,
+        spread: 120,
+        origin: { x: 1 },
+        colors: ['#ffffff', '#d1d1d1', '#a9a9a9'],
+      })
     }, 3000)
   }
 
@@ -168,7 +184,9 @@ export default function RouletteWheel() {
     option: `${(multiplier * 100).toFixed(0)}%`,
     style: {
       backgroundColor: COLORS[index % COLORS.length],
-      textColor: 'white',
+      textColor: '#e0e0e0',
+      fontFamily: 'Montserrat, sans-serif',
+      fontWeight: 600,
     }
   }))
 
@@ -182,9 +200,9 @@ export default function RouletteWheel() {
         bgcolor="black"
         color="white"
       >
-        <Typography 
-          variant="h6" 
-          textAlign="center" 
+        <Typography
+          variant="h6"
+          textAlign="center"
           px={2}
           sx={{ animation: `${glowAnimation} 2s ease-in-out infinite` }}
         >
@@ -218,8 +236,8 @@ export default function RouletteWheel() {
             animation: `${slideUpAnimation} 0.5s ease-out`
           }}
         >
-          <Typography 
-            variant="h3" 
+          <Typography
+            variant="h3"
             gutterBottom
             sx={{
               fontWeight: 'bold',
@@ -258,9 +276,9 @@ export default function RouletteWheel() {
             }}
           >
             {!winningAmount && (
-              <Typography 
-                variant="h4" 
-                gutterBottom 
+              <Typography
+                variant="h4"
+                gutterBottom
                 textAlign="center"
                 sx={{
                   fontWeight: 'bold',
@@ -274,14 +292,14 @@ export default function RouletteWheel() {
                 ¡GIRANDO POR {new Intl.NumberFormat('es-PY').format(amount)} GS.!
               </Typography>
             )}
-            
+
             <Box
               sx={{
                 width: '100%',
                 maxWidth: 400,
                 aspectRatio: '1',
                 position: 'relative',
-                filter: 'drop-shadow(0 0 10px rgba(255,255,255,0.2))'
+                filter: 'drop-shadow(0 0 20px rgba(255,255,255,0.15))'
               }}
             >
               <Wheel
@@ -303,15 +321,15 @@ export default function RouletteWheel() {
             </Box>
 
             {winningAmount && (
-              <Box 
-                sx={{ 
-                  textAlign: 'center', 
+              <Box
+                sx={{
+                  textAlign: 'center',
                   mt: 4,
                   animation: `${slideUpAnimation} 0.8s ease-out`
                 }}
               >
-                <Typography 
-                  variant="h3" 
+                <Typography
+                  variant="h3"
                   gutterBottom
                   sx={{
                     fontWeight: 'bold',
@@ -323,8 +341,8 @@ export default function RouletteWheel() {
                 >
                   ¡FELICIDADES!
                 </Typography>
-                <Typography 
-                  variant="h4" 
+                <Typography
+                  variant="h4"
                   sx={{
                     color: '#4CAF50',
                     fontWeight: 'bold',
@@ -333,8 +351,8 @@ export default function RouletteWheel() {
                 >
                   GANASTE
                 </Typography>
-                <Typography 
-                  variant="h3" 
+                <Typography
+                  variant="h3"
                   sx={{
                     mt: 2,
                     fontWeight: 'bold',
