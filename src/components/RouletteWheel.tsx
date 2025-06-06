@@ -40,6 +40,7 @@ interface TokenData {
 const SEGMENTS = 10
 const COLORS = ['#1a1a1a', '#333333'] // Colores más oscuros para mejor contraste
 const MULTIPLIERS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5]
+const SPIN_DURATION = 5000 // Duración del giro en ms
 
 export default function RouletteWheel() {
   const searchParams = useSearchParams()
@@ -50,6 +51,7 @@ export default function RouletteWheel() {
   const [amount, setAmount] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [tokenVerified, setTokenVerified] = useState(false)
+  const [prizeNumber, setPrizeNumber] = useState(0)
 
   const verifyToken = useCallback(async (token: string) => {
     try {
@@ -150,59 +152,61 @@ export default function RouletteWheel() {
     }
   }, [countdown, showCountdown, searchParams, markTokenAsUsed, tokenVerified])
 
+  const launchConfetti = () => {
+    const duration = 3000
+    const animationEnd = Date.now() + duration
+    const defaults = {
+      startVelocity: 30,
+      spread: 360,
+      ticks: 60,
+      zIndex: 0,
+      colors: ['#ffffff', '#d1d1d1', '#a9a9a9']
+    }
+
+    const randomInRange = (min: number, max: number) => {
+      return Math.random() * (max - min) + min
+    }
+
+    const interval: any = setInterval(() => {
+      const timeLeft = animationEnd - Date.now()
+
+      if (timeLeft <= 0) {
+        return clearInterval(interval)
+      }
+
+      const particleCount = 50 * (timeLeft / duration)
+
+      // Desde la izquierda
+      confetti({
+        ...defaults,
+        particleCount: Math.floor(particleCount),
+        origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+      })
+
+      // Desde la derecha
+      confetti({
+        ...defaults,
+        particleCount: Math.floor(particleCount),
+        origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+      })
+    }, 250)
+  }
+
   const spinWheel = () => {
     if (isSpinning) return
 
-    setIsSpinning(true)
-    const spins = 5
     const randomSegment = Math.floor(Math.random() * SEGMENTS)
-    const targetRotation = spins * 360 + (360 - (randomSegment * (360 / SEGMENTS)))
-    
+    setPrizeNumber(randomSegment)
+    setIsSpinning(true)
+
+    // Esperamos a que termine el giro antes de mostrar el resultado
     setTimeout(() => {
-      setIsSpinning(false)
       const multiplier = MULTIPLIERS[randomSegment]
       const won = amount * multiplier
       setWinningAmount(won)
-
-      // Lanzar confeti desde varios ángulos
-      const duration = 3000
-      const defaults = {
-        startVelocity: 30,
-        spread: 360,
-        ticks: 60,
-        zIndex: 0,
-        colors: ['#ffffff', '#d1d1d1', '#a9a9a9']
-      }
-
-      function randomInRange(min: number, max: number) {
-        return Math.random() * (max - min) + min
-      }
-
-      const interval: any = setInterval(() => {
-        const timeLeft = duration - Date.now()
-
-        if (timeLeft <= 0) {
-          return clearInterval(interval)
-        }
-
-        const particleCount = 50 * (timeLeft / duration)
-
-        // Desde la izquierda
-        confetti({
-          ...defaults,
-          particleCount: Math.floor(particleCount),
-          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
-        })
-
-        // Desde la derecha
-        confetti({
-          ...defaults,
-          particleCount: Math.floor(particleCount),
-          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
-        })
-      }, 250)
-
-    }, 3000)
+      setIsSpinning(false)
+      launchConfetti()
+    }, SPIN_DURATION)
   }
 
   const data = MULTIPLIERS.map((multiplier, index) => ({
@@ -329,7 +333,7 @@ export default function RouletteWheel() {
             >
               <Wheel
                 mustStartSpinning={isSpinning}
-                prizeNumber={0}
+                prizeNumber={prizeNumber}
                 data={data}
                 backgroundColors={COLORS}
                 textColors={['white']}
@@ -342,10 +346,11 @@ export default function RouletteWheel() {
                 radiusLineWidth={1}
                 fontSize={20}
                 textDistance={85}
+                spinDuration={0.8}
               />
             </Box>
 
-            {winningAmount && (
+            {winningAmount && !isSpinning && (
               <Box
                 sx={{
                   textAlign: 'center',
